@@ -61,7 +61,7 @@ public class HistogramTimelinePrintStreamPrinter implements HistogramTimelinePri
 
         printBorder();
         var key = timeline.firstEntry().getValue().getTest();
-        out.printf("%s -> %s -> %s%n", key.testApp(), key.testSuite(), key.testCase());
+        out.printf("%s -> %s%n", key.testSuite(), key.testCase());
         out.printf("rows: %s, duration: %4.3fs%n",
                 timeline.size(),
                 (end.toEpochMilli() - time.toEpochMilli()) / 1000.0 );

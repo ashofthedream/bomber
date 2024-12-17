@@ -10,7 +10,6 @@ public class BomberThreadFactory implements ThreadFactory {
     private static final Logger log = LogManager.getLogger();
 
     public static final ThreadFactory WATCHER_FACTORY = new BomberThreadFactory("watcher");
-    public static final ThreadFactory WORKER_FACTORY = new BomberThreadFactory("worker");
     public static final ThreadFactory SINK_FACTORY = new BomberThreadFactory("sink");
 
     private final AtomicInteger threadNumberSeq = new AtomicInteger();

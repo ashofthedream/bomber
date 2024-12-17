@@ -9,11 +9,11 @@ import java.util.Optional;
 public class TestCaseMapper {
 
     public static TestCasePlan toPlan(TestCaseDto testCase) {
-        var config = Optional.ofNullable(testCase.getConfiguration())
+        var config = Optional.ofNullable(testCase.configuration())
                 .map(ConfigurationMapper::toConfiguration)
                 .orElse(null);
 
-        return new TestCasePlan(testCase.getName(), config);
+        return new TestCasePlan(testCase.name(), config);
     }
 
     public static TestCaseDto toDto(TestCasePlan testCase) {
@@ -22,9 +22,7 @@ public class TestCaseMapper {
                 .orElse(null);
 
 
-        return new TestCaseDto()
-                .setName(testCase.name())
-                .setConfiguration(config);
+        return new TestCaseDto(testCase.name(), config);
     }
 
 
@@ -34,8 +32,6 @@ public class TestCaseMapper {
                 .orElse(null);
 
 
-        return new TestCaseDto()
-                .setName(testCase.name())
-                .setConfiguration(config);
+        return new TestCaseDto(testCase.name(), config);
     }
 }

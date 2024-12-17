@@ -1,7 +1,7 @@
 package ashes.of.bomber.example.accounts.controllers;
 
 import ashes.of.bomber.example.accounts.services.AccountService;
-import ashes.of.bomber.example.dto.CreateAccountsRequest;
+import ashes.of.bomber.example.dto.CreateAccountRequest;
 import ashes.of.bomber.example.dto.CreateAccountsResponse;
 import ashes.of.bomber.example.dto.GetAccountsResponse;
 import ashes.of.bomber.example.models.Account;
@@ -31,15 +31,15 @@ public class AccountController {
     }
 
     @PostMapping("/accounts/create")
-    public ResponseEntity<CreateAccountsResponse> createAccount(@RequestBody CreateAccountsRequest request) {
+    public ResponseEntity<CreateAccountsResponse> createAccount(@RequestBody CreateAccountRequest request) {
         log.debug("create account by request: {}", request);
         sleepQuietlyAround(withProbability(0.05) ? 100 : 20);
 
         if (withProbability(0.01))
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
-        Account account = accountService.createAccount(request.getUser());
-        return ResponseEntity.ok(new CreateAccountsResponse().setAccounts(List.of(account)));
+        var account = accountService.createAccount(request.userId(), request.type());
+        return ResponseEntity.ok(new CreateAccountsResponse(List.of(account)));
     }
 
     @GetMapping("/accounts/{id}")
@@ -49,7 +49,7 @@ public class AccountController {
         if (withProbability(0.01))
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
-        Account account = accountService.getAccount(id);
+        var account = accountService.getAccount(id);
         if (account == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
         }
@@ -64,10 +64,8 @@ public class AccountController {
         if (withProbability(0.01))
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
-        List<Account> accounts = accountService.getAccountByUser(userId);
-
-
-        return ResponseEntity.ok(new GetAccountsResponse().setAccounts(accounts));
+        var accounts = accountService.getAccountByUser(userId);
+        return ResponseEntity.ok(new GetAccountsResponse(userId, accounts));
     }
 
     @GetMapping("/accounts")
@@ -78,10 +76,10 @@ public class AccountController {
         if (withProbability(0.001))
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
 
-        List<Account> accounts = accountService.getAllAccounts()
+        var accounts = accountService.getAllAccounts()
                 .stream()
                 .toList();
-        return ResponseEntity.ok(new GetAccountsResponse()
-                .setAccounts(accounts));
+
+        return ResponseEntity.ok(new GetAccountsResponse(null, accounts));
     }
 }

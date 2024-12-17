@@ -29,6 +29,6 @@ public class Log4jSink implements Sink {
     @Override
     public void afterEach(TestCaseAfterEachEvent event) {
         if (event.throwable() != null)
-            log.error("{} #{}", event.test().name(), event.number(), event.throwable());
+            log.error("{}.{} #{}", event.testSuite(), event.testCase(), event.number(), event.throwable());
     }
 }

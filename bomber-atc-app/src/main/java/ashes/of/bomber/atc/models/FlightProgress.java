@@ -1,7 +1,6 @@
 package ashes.of.bomber.atc.models;
 
 public class FlightProgress {
-    private String testApp;
     private String testSuite;
     private String testCase;
     private long timeElapsed;
@@ -9,15 +8,6 @@ public class FlightProgress {
     private long currentIterationsCount;
     private long totalIterationsCount;
     private long errorsCount;
-
-    public String getTestApp() {
-        return testApp;
-    }
-
-    public FlightProgress setTestApp(String testApp) {
-        this.testApp = testApp;
-        return this;
-    }
 
     public String getTestSuite() {
         return testSuite;

@@ -3,9 +3,9 @@ package ashes.of.bomber.atc.services;
 import ashes.of.bomber.atc.models.Carrier;
 import ashes.of.bomber.atc.models.Flight;
 import ashes.of.bomber.carrier.dto.carrier.CarrierDto;
-import ashes.of.bomber.carrier.dto.flight.TestAppDto;
+import ashes.of.bomber.carrier.dto.flight.TestGroupDto;
 import ashes.of.bomber.carrier.dto.requests.FlightStartedResponse;
-import ashes.of.bomber.carrier.dto.requests.GetApplicationsResponse;
+import ashes.of.bomber.carrier.dto.requests.GetTestGroupsResponse;
 import ashes.of.bomber.carrier.dto.requests.StartFlightRequest;
 import ashes.of.bomber.carrier.mappers.TestFlightMapper;
 import org.apache.logging.log4j.LogManager;
@@ -50,8 +50,8 @@ public class CarrierService {
         return webClient.get()
                 .uri(uri + "/carrier/applications")
                 .retrieve()
-                .bodyToMono(GetApplicationsResponse.class)
-                .map(response -> toCarrier(carrier, response.testApps()))
+                .bodyToMono(GetTestGroupsResponse.class)
+                .map(response -> toCarrier(carrier, response.testGroups()))
                 .onErrorContinue((throwable, o) -> log.warn("Can't get status of carrier: {}", carrier.getId(), throwable));
     }
 
@@ -81,10 +81,10 @@ public class CarrierService {
     }
 
 
-    private CarrierDto toCarrier(Carrier carrier, List<TestAppDto> apps) {
+    private CarrierDto toCarrier(Carrier carrier, List<TestGroupDto> apps) {
         return new CarrierDto()
                 .setId(carrier.getId())
-                .setApps(apps)
+                .setGroups(apps)
                 .setUri(carrier.getInstance().getUri());
     }
 }

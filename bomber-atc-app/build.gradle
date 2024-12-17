@@ -3,9 +3,10 @@ version = '1.0.0-SNAPSHOT'
 
 buildscript {
     dependencies {
-        classpath  'org.springframework.boot:spring-boot-gradle-plugin:2.6.0'
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.3.4"
     }
 }
+
 
 apply plugin: 'org.springframework.boot'
 apply plugin: 'io.spring.dependency-management'
@@ -14,12 +15,6 @@ apply plugin: 'io.spring.dependency-management'
 tasks {
     bootJar {
         archiveFileName = "bomber-atc-app.jar"
-    }
-}
-
-task version {
-    doLast {
-        println project.version
     }
 }
 
@@ -45,7 +40,7 @@ dependencies {
         exclude  group: 'org.springframework.cloud', module: 'spring-cloud-starter-netflix-ribbon'
     }
 
-    implementation('org.apache.zookeeper:zookeeper:3.7.0') {
+    implementation('org.apache.zookeeper:zookeeper:3.9.3') {
         exclude  group: 'org.slf4j', module: 'slf4j-log4j12'
     }
 

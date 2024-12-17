@@ -4,8 +4,8 @@ import ashes.of.bomber.carrier.dto.events.HistogramPointDto;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
 import ashes.of.bomber.carrier.services.CarrierService;
 import ashes.of.bomber.core.Test;
-import ashes.of.bomber.events.TestAppFinishedEvent;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.sink.histogram.HistogramTimelineDummyPrinter;
 import ashes.of.bomber.sink.histogram.HistogramTimelineSink;
@@ -17,7 +17,6 @@ import org.springframework.stereotype.Component;
 
 import java.time.temporal.ChronoUnit;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.stream.Collectors;
 
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_HISTOGRAM;
 
@@ -87,7 +86,6 @@ public class CarrierHistogramTimelineHttpSink implements Sink {
                 .setTimestamp(System.currentTimeMillis())
                 .setFlightId(flightId)
                 .setCarrierId(registration.getServiceInstance().getId())
-                .setTestApp(test.testApp())
                 .setTestSuite(test.testSuite())
                 .setTestCase(test.testCase())
                 .setHistograms(histograms)
@@ -105,8 +103,8 @@ public class CarrierHistogramTimelineHttpSink implements Sink {
     }
 
     @Override
-    public void afterTestApp(TestAppFinishedEvent event) {
-        sink.afterTestApp(event);
+    public void afterTestFlight(TestFlightFinishedEvent event) {
+        sink.afterTestFlight(event);
     }
 
     private void send(SinkEvent event) {

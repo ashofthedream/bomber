@@ -1,8 +1,8 @@
 package ashes.of.bomber.sink.histogram;
 
 import ashes.of.bomber.core.Test;
-import ashes.of.bomber.events.TestAppFinishedEvent;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.tools.Record;
 import org.apache.logging.log4j.LogManager;
@@ -84,7 +84,7 @@ public class HistogramTimelineSink implements Sink {
 
     @Override
     public void timeRecorded(Record record) {
-        log.error("HISTOGRAM SINK RECEIVE A RECORD: {}", record);
+//        log.error("HISTOGRAM SINK RECEIVE A RECORD: {}", record);
         var it = record.iteration();
         var ts = it.timestamp().truncatedTo(resolution);
         var test = record.iteration().test();
@@ -95,14 +95,15 @@ public class HistogramTimelineSink implements Sink {
 
     @Override
     public void afterTestCase(TestCaseFinishedEvent event) {
-        var measurements = timeline.get(event.test());
+        var test = new Test(event.testSuite(), event.testCase());
+        var measurements = timeline.get(test);
         if (measurements != null) {
             printer.print(resolution, measurements);
         }
     }
 
     @Override
-    public void afterTestApp(TestAppFinishedEvent event) {
+    public void afterTestFlight(TestFlightFinishedEvent event) {
         printer.print(resolution, timeline);
 
         timeline.clear();

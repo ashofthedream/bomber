@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public class Account {
     private Long id;
     private Long userId;
-
+    private String type;
     private BigDecimal amount = BigDecimal.ZERO;
 
     public Long getId() {
@@ -23,6 +23,15 @@ public class Account {
 
     public Account setUserId(Long userId) {
         this.userId = userId;
+        return this;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public Account setType(String type) {
+        this.type = type;
         return this;
     }
 

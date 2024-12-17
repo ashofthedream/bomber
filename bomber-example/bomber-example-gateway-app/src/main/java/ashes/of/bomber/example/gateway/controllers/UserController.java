@@ -4,6 +4,7 @@ import ashes.of.bomber.example.dto.CreateUserRequest;
 import ashes.of.bomber.example.dto.CreateUserResponse;
 import ashes.of.bomber.example.dto.GetUsersResponse;
 import ashes.of.bomber.example.models.User;
+import ashes.of.bomber.example.models.UserWithAccounts;
 import ashes.of.bomber.example.users.client.UsersClient;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -24,7 +25,6 @@ public class UserController {
         this.usersClient = usersClient;
     }
 
-
     @PostMapping("/users/create")
     public Mono<CreateUserResponse> createUser(@RequestBody CreateUserRequest request) {
         return usersClient.createUser(request);
@@ -36,7 +36,7 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}/all")
-    public Mono<User> getUserWithAccount(@PathVariable("id") Long userId) {
+    public Mono<UserWithAccounts> getUserWithAccount(@PathVariable("id") Long userId) {
         return usersClient.getUserWithAccounts(userId);
     }
 

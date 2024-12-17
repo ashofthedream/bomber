@@ -7,11 +7,11 @@ import ashes.of.bomber.annotations.LoadTestSuite;
 import ashes.of.bomber.annotations.Throttle;
 import ashes.of.bomber.example.dto.CreateUserRequest;
 import ashes.of.bomber.example.users.client.UsersClient;
-import ashes.of.bomber.tools.Stopwatch;
 import ashes.of.bomber.tools.Tools;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.util.Objects;
 import java.util.Random;
 
 @LoadTestSuite(name = "UserController")
@@ -35,15 +35,15 @@ public class UserControllerLoadTest {
                 log.debug("Created {} users", i);
             }
 
-            usersClient.createUser(new CreateUserRequest().setUsername("username" + (i + 1)))
+            usersClient.createUser(new CreateUserRequest("username#" + (i + 1)))
                     .block();
         }
     }
 
     @LoadTestCase(async = true)
     public void createUser(Tools tools) {
-        Stopwatch stopwatch = tools.stopwatch("createUser");
-        usersClient.createUser(new CreateUserRequest().setUsername("username#" + random.nextLong()))
+        var stopwatch = tools.stopwatch("createUser");
+        usersClient.createUser(new CreateUserRequest("username#" + random.nextLong()))
                 .subscribe(user -> {
                     // todo add additional checks
                     stopwatch.success();
@@ -52,7 +52,7 @@ public class UserControllerLoadTest {
 
     @LoadTestCase(async = true)
     public void getUserById(Tools tools) {
-        Stopwatch stopwatch = tools.stopwatch("getUsers");
+        var stopwatch = tools.stopwatch("getUserById");
         usersClient.getUser(random.nextInt(1000) + 1)
                 .subscribe(user -> {
                     // todo add additional checks
@@ -62,9 +62,15 @@ public class UserControllerLoadTest {
 
     @LoadTestCase
     public void getUserWithAccounts(Tools tools) {
-        Stopwatch stopwatch = tools.stopwatch("getUserWithAccounts");
-        usersClient.getUser(random.nextInt(1000) + 1)
+        var stopwatch = tools.stopwatch("getUserWithAccounts");
+        long userId = random.nextInt(1000) + 1;
+        usersClient.getUserWithAccounts(userId)
                 .subscribe(user -> {
+
+                    if (!Objects.equals(userId, user.user().getId())) {
+                        throw new RuntimeException("Invalid user returned, expected: " + userId + ", got: " + user.user().getId());
+                    }
+
                     // todo add additional checks
                     stopwatch.success();
                 }, stopwatch::fail);
@@ -72,7 +78,7 @@ public class UserControllerLoadTest {
 
     @LoadTestCase
     public void getAllUsers(Tools tools) {
-        Stopwatch stopwatch = tools.stopwatch("getAllUsers");
+        var stopwatch = tools.stopwatch("getAllUsers");
         usersClient.getUsers()
                 .subscribe(users -> {
                     // todo add additional checks
@@ -82,8 +88,7 @@ public class UserControllerLoadTest {
 
     @LoadTestCase
     public void getAllUsersSync() {
-        var userId = random.nextInt(1000);
-        var user = usersClient.getUsers()
+        var users = usersClient.getUsers()
                 .block();
     }
 }

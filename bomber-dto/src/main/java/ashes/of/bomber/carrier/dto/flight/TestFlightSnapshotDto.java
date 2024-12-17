@@ -4,7 +4,7 @@ import java.util.List;
 
 public class TestFlightSnapshotDto {
     private TestFlightDto plan;
-    private TestAppSnapshotDto current;
+    private TestSuiteSnapshotDto current;
     private List<WorkerSnapshotDto> workers;
 
     public TestFlightDto getPlan() {
@@ -16,11 +16,11 @@ public class TestFlightSnapshotDto {
         return this;
     }
 
-    public TestAppSnapshotDto getCurrent() {
+    public TestSuiteSnapshotDto getCurrent() {
         return current;
     }
 
-    public TestFlightSnapshotDto setCurrent(TestAppSnapshotDto current) {
+    public TestFlightSnapshotDto setCurrent(TestSuiteSnapshotDto current) {
         this.current = current;
         return this;
     }

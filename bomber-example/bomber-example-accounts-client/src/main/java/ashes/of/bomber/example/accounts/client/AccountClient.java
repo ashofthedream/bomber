@@ -1,6 +1,6 @@
 package ashes.of.bomber.example.accounts.client;
 
-import ashes.of.bomber.example.dto.CreateAccountsRequest;
+import ashes.of.bomber.example.dto.CreateAccountRequest;
 import ashes.of.bomber.example.dto.CreateAccountsResponse;
 import ashes.of.bomber.example.dto.GetAccountsResponse;
 import ashes.of.bomber.example.models.Account;
@@ -18,7 +18,7 @@ public class AccountClient {
                 .build();
     }
 
-    public Mono<CreateAccountsResponse> createAccounts(CreateAccountsRequest request) {
+    public Mono<CreateAccountsResponse> createAccounts(CreateAccountRequest request) {
         return webClient.post()
                 .uri("/accounts/create")
                 .body(BodyInserters.fromValue(request))

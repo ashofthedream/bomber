@@ -1,10 +1,10 @@
 package ashes.of.bomber.runner;
 
-import ashes.of.bomber.core.TestSuiteGroup;
+import ashes.of.bomber.core.TestGroup;
 import ashes.of.bomber.core.TestSuite;
 import ashes.of.bomber.events.EventMachine;
-import ashes.of.bomber.events.FlightFinishedEvent;
-import ashes.of.bomber.events.FlightStartedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
+import ashes.of.bomber.events.TestFlightStartedEvent;
 import ashes.of.bomber.flight.plan.TestFlightPlan;
 import ashes.of.bomber.snapshots.TestCaseSnapshot;
 import ashes.of.bomber.snapshots.TestFlightSnapshot;
@@ -17,7 +17,6 @@ import javax.annotation.Nullable;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.function.BooleanSupplier;
@@ -29,28 +28,28 @@ public class TestFlightTask implements Runnable {
 
     private final TestFlightPlan flightPlan;
     private final EventMachine em;
-    private final List<TestSuiteGroup> apps;
+    private final List<TestGroup> groups;
 
     private final CountDownLatch endLatch = new CountDownLatch(1);
-    private final BooleanSupplier condition = () -> endLatch.getCount() > 0;
+    private final BooleanSupplier endCondition = () -> endLatch.getCount() > 0;
 
     private final List<TestSuiteTask> children = new CopyOnWriteArrayList<>();
 
     private volatile Instant startTime;
     private volatile Instant finishTime;
 
-    public TestFlightTask(TestFlightPlan flightPlan, EventMachine em, List<TestSuiteGroup> apps) {
+    public TestFlightTask(TestFlightPlan flightPlan, EventMachine em, List<TestGroup> groups) {
         this.flightPlan = flightPlan;
         this.em = em;
-        this.apps = apps;
+        this.groups = groups;
     }
 
     public TestFlightPlan getPlan() {
         return flightPlan;
     }
 
-    public BooleanSupplier getCondition() {
-        return condition;
+    public BooleanSupplier getEndCondition() {
+        return endCondition;
     }
 
     @Nullable
@@ -80,11 +79,11 @@ public class TestFlightTask implements Runnable {
         log.info("Start TestFlightTask");
         ThreadContext.put("flightId", String.valueOf(flightPlan.flightId()));
         startTime = Instant.now();
-        em.dispatch(new FlightStartedEvent(startTime, flightPlan.flightId()));
+        em.dispatch(new TestFlightStartedEvent(startTime, flightPlan.flightId()));
 
         try {
-            var testSuitesByName = apps.stream()
-                    .map(TestSuiteGroup::testSuites)
+            var testSuitesByName = groups.stream()
+                    .map(TestGroup::testSuites)
                     .flatMap(Collection::stream)
                     .collect(Collectors.toMap(TestSuite::name, app -> (TestSuite<Object>) app));
 
@@ -105,7 +104,7 @@ public class TestFlightTask implements Runnable {
 
 
             finishTime = Instant.now();
-            em.dispatch(new FlightFinishedEvent(finishTime, flightPlan.flightId()));
+            em.dispatch(new TestFlightFinishedEvent(finishTime, flightPlan.flightId()));
 
             ThreadContext.clearAll();
             log.info("Flight finished: {}", flightPlan.flightId());
@@ -121,17 +120,17 @@ public class TestFlightTask implements Runnable {
     public TestFlightSnapshot getSnapshot() {
         var current = getCurrentChild();
 
-        var workers = Optional.ofNullable(current)
-//                .map(TestAppTask::getCurrentChild)
-                .map(TestSuiteTask::getExecutor)
-                .map(WorkerPool::getWorkers)
-                .map(list -> list.stream().map(Worker::getSnapshot).toList())
-                .orElseGet(List::of);
+//        var workers = Optional.ofNullable(current)
+////                .map(TestAppTask::getCurrentChild)
+//                .map(TestSuiteTask::getExecutor)
+//                .map(WorkerPool::getWorkers)
+//                .map(list -> list.stream().map(WorkerTask::getSnapshot).toList())
+//                .orElseGet(List::of);
 
         return new TestFlightSnapshot(
                 flightPlan,
                 toSnapshot(current),
-                workers
+                List.of()
         );
     }
 

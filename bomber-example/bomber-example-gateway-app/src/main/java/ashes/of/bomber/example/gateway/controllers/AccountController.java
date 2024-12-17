@@ -1,7 +1,7 @@
 package ashes.of.bomber.example.gateway.controllers;
 
 import ashes.of.bomber.example.accounts.client.AccountClient;
-import ashes.of.bomber.example.dto.CreateAccountsRequest;
+import ashes.of.bomber.example.dto.CreateAccountRequest;
 import ashes.of.bomber.example.dto.CreateAccountsResponse;
 import ashes.of.bomber.example.dto.GetAccountsResponse;
 import ashes.of.bomber.example.models.Account;
@@ -24,7 +24,7 @@ public class AccountController {
     }
 
     @PostMapping("/accounts/{id}")
-    public Mono<CreateAccountsResponse> getAccount(CreateAccountsRequest request) {
+    public Mono<CreateAccountsResponse> getAccount(CreateAccountRequest request) {
         return accountClient.createAccounts(request);
     }
 

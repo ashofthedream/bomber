@@ -1,8 +1,8 @@
 package ashes.of.bomber.runner;
 
-import ashes.of.bomber.builder.BomberBuilder;
-import ashes.of.bomber.builder.TestAppBuilder;
-import ashes.of.bomber.builder.TestSuiteBuilder;
+import ashes.of.bomber.builders.BomberBuilder;
+import ashes.of.bomber.builders.TestGroupBuilder;
+import ashes.of.bomber.builders.TestSuiteBuilder;
 import ashes.of.bomber.runner.tests.AllLifecycleMethodsTest;
 import ashes.of.bomber.runner.tests.Counters;
 import ashes.of.bomber.sink.Log4jSink;
@@ -20,7 +20,7 @@ public class BuilderLifecycleTest extends LifecycleTest {
 
         TestSuiteBuilder<AllLifecycleMethodsTest> suite = new TestSuiteBuilder<AllLifecycleMethodsTest>()
                 .name("lifecycleAll")
-                .createContext(() -> new AllLifecycleMethodsTest(counters))
+                .withPrivateContext(() -> new AllLifecycleMethodsTest(counters))
                 .config(config -> config
                         .settings(settings -> settings
                                 .setSeconds(20)
@@ -42,7 +42,7 @@ public class BuilderLifecycleTest extends LifecycleTest {
 
         bomber = new BomberBuilder()
                 .sink(new Log4jSink())
-                .add(new TestAppBuilder()
+                .add(new TestGroupBuilder()
                         .name("testAllLifecycleMethods")
                         .addSuite(suite))
                 .build();

@@ -17,9 +17,6 @@ public class SinkEvent {
     private String carrierId;
 
     @Nullable
-    private String testApp;
-
-    @Nullable
     private String testSuite;
 
     @Nullable
@@ -78,16 +75,6 @@ public class SinkEvent {
     }
 
     @Nullable
-    public String getTestApp() {
-        return testApp;
-    }
-
-    public SinkEvent setTestApp(@Nullable String testApp) {
-        this.testApp = testApp;
-        return this;
-    }
-
-    @Nullable
     public String getTestSuite() {
         return testSuite;
     }
@@ -133,7 +120,6 @@ public class SinkEvent {
                 ", type=" + type +
                 ", flightId=" + flightId +
                 ", carrierId='" + carrierId + '\'' +
-                ", testApp='" + testApp + '\'' +
                 ", testSuite='" + testSuite + '\'' +
                 ", testCase='" + testCase + '\'' +
                 ", state=" + snapshot +

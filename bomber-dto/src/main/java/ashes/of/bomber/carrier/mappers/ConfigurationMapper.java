@@ -2,7 +2,7 @@ package ashes.of.bomber.carrier.mappers;
 
 import ashes.of.bomber.configuration.Configuration;
 import ashes.of.bomber.configuration.dto.ConfigurationDto;
-import ashes.of.bomber.squadron.NoBarrier;
+import ashes.of.bomber.squad.NoBarrier;
 
 public class ConfigurationMapper {
 

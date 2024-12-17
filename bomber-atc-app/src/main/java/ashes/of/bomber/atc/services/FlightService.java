@@ -3,7 +3,6 @@ package ashes.of.bomber.atc.services;
 import ashes.of.bomber.atc.models.Flight;
 import ashes.of.bomber.atc.models.FlightProgress;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
-import ashes.of.bomber.carrier.dto.flight.TestAppSnapshotDto;
 import ashes.of.bomber.carrier.dto.flight.TestFlightSnapshotDto;
 import ashes.of.bomber.carrier.dto.flight.TestSuiteSnapshotDto;
 import ashes.of.bomber.flight.plan.TestFlightPlan;
@@ -62,13 +61,11 @@ public class FlightService {
             case TEST_CASE_PROGRESS:
                 Optional.ofNullable(event.getSnapshot())
                         .map(TestFlightSnapshotDto::getCurrent)
-                        .map(TestAppSnapshotDto::getCurrent)
                         .map(TestSuiteSnapshotDto::getCurrent)
                         .ifPresent(snapshot -> {
                             var settings = snapshot.getSettings();
 
                             var progress = new FlightProgress()
-                                    .setTestApp(event.getTestApp())
                                     .setTestSuite(event.getTestSuite())
                                     .setTestCase(event.getTestCase())
                                     .setTimeElapsed(System.currentTimeMillis() - snapshot.getStartTime())

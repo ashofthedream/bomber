@@ -1,8 +1,8 @@
 package ashes.of.bomber.sink.histogram;
 
 import ashes.of.bomber.core.Test;
-import ashes.of.bomber.events.TestAppFinishedEvent;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.tools.Record;
 
@@ -34,15 +34,15 @@ public class HistogramSink implements Sink {
 
     @Override
     public void afterTestCase(TestCaseFinishedEvent event) {
-
-        var measurements = this.measurements.get(event.test());
-        if (measurements != null) {
-            printer.print(event.test(), measurements);
+        var test = new Test(event.testSuite(), event.testCase());
+        var m = measurements.get(test);
+        if (m != null) {
+            printer.print(test, m);
         }
     }
 
     @Override
-    public void afterTestApp(TestAppFinishedEvent event) {
+    public void afterTestFlight(TestFlightFinishedEvent event) {
         measurements.forEach(printer::print);
         measurements.clear();
     }

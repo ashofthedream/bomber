@@ -4,6 +4,7 @@ import ashes.of.bomber.example.dto.CreateUserRequest;
 import ashes.of.bomber.example.dto.CreateUserResponse;
 import ashes.of.bomber.example.dto.GetUsersResponse;
 import ashes.of.bomber.example.models.User;
+import ashes.of.bomber.example.models.UserWithAccounts;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
@@ -39,10 +40,10 @@ public class UsersClient {
                 .exchangeToMono(response -> response.bodyToMono(User.class));
     }
 
-    public Mono<User> getUserWithAccounts(long userId) {
+    public Mono<UserWithAccounts> getUserWithAccounts(long userId) {
         return webClient.get()
                 .uri("/users/{userId}/all", userId)
-                .exchangeToMono(response -> response.bodyToMono(User.class));
+                .exchangeToMono(response -> response.bodyToMono(UserWithAccounts.class));
     }
 
 

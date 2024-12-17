@@ -1,7 +1,7 @@
 package ashes.of.bomber.runner;
 
-import ashes.of.bomber.builder.BomberBuilder;
-import ashes.of.bomber.builder.TestAppBuilder;
+import ashes.of.bomber.builders.BomberBuilder;
+import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.runner.tests.AllLifecycleMethodsTest;
 import ashes.of.bomber.runner.tests.Counters;
 import ashes.of.bomber.sink.Log4jSink;
@@ -18,7 +18,7 @@ public class AnnotationLifecycleTest extends LifecycleTest {
         counters = new Counters();
         bomber = new BomberBuilder()
                 .sink(new Log4jSink())
-                .add(new TestAppBuilder()
+                .add(new TestGroupBuilder()
                         .name("testAllLifecycleMethods")
                         .provide(Counters.class, () -> counters)
                         .testSuiteClass(AllLifecycleMethodsTest.class))

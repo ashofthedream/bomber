@@ -1,8 +1,6 @@
 package ashes.of.bomber.runner;
 
 import ashes.of.bomber.configuration.Configuration;
-import ashes.of.bomber.core.Test;
-import ashes.of.bomber.core.TestSuiteGroup;
 import ashes.of.bomber.core.TestCase;
 import ashes.of.bomber.core.TestSuite;
 import ashes.of.bomber.events.EventMachine;
@@ -14,7 +12,9 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Phaser;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
@@ -23,11 +23,12 @@ public class TestCaseTask implements Runnable {
     private static final Logger log = LogManager.getLogger();
 
     private final TestSuiteTask parent;
-    private final WorkerPool executor;
+    private final ExecutorService executor;
     private final EventMachine em;
     private final TestCasePlan plan;
     private final TestCase<Object> testCase;
 
+    private final List<TestSuiteContextTask> beforeAndAfter;
     private final Configuration configuration;
 
     private volatile Instant startTime;
@@ -40,12 +41,13 @@ public class TestCaseTask implements Runnable {
     private final CountDownLatch startLatch;
     private final Phaser finishLatch;
 
-    public TestCaseTask(TestSuiteTask parent, WorkerPool executor, EventMachine em, TestCasePlan plan, TestCase<Object> testCase, Configuration configuration) {
+    public TestCaseTask(TestSuiteTask parent, ExecutorService executor, EventMachine em, TestCasePlan plan, TestCase<Object> testCase, List<TestSuiteContextTask> beforeAndAfter, Configuration configuration) {
         this.parent = parent;
         this.executor = executor;
         this.em = em;
         this.plan = plan;
         this.testCase = testCase;
+        this.beforeAndAfter = beforeAndAfter;
         this.configuration = configuration;
         this.startLatch = new CountDownLatch(configuration.settings().threads());
         this.finishLatch = new Phaser();
@@ -117,7 +119,7 @@ public class TestCaseTask implements Runnable {
     }
 
     public BooleanSupplier getCondition() {
-        var p = parent.getAppState().getCondition();
+        var p = parent.getTestFlightTask().getEndCondition();
         return () -> p.getAsBoolean() && incAndCheckTotalIterations();
     }
 
@@ -138,28 +140,28 @@ public class TestCaseTask implements Runnable {
 
         startTime = Instant.now();
         ThreadContext.put("testCase", testCase.name());
-        log.debug("Start test case: {}", testCase.name());
+        log.debug("Start testCase: {}", testCase.name());
 
         log.trace("Reset beforeCase & afterCase lifecycle methods");
         testSuite.resetBeforeAndAfterCase();
 
-        var test = new Test(null, testSuite.name(), testCase.name());
-        em.dispatch(new TestCaseStartedEvent(startTime, getFlightId(), test, settings));
+        em.dispatch(new TestCaseStartedEvent(startTime, getFlightId(), testSuite.name(), testCase.name(), settings));
 
         barrier.init(settings.threads());
 
         log.debug("Run {} workers", settings.threads());
 
-        executor.getWorkers()
-                .stream()
-                .limit(settings.threads())
-                .forEach(worker -> worker.run(() -> worker.runTestCase(this)));
+        for (int i = 0; i < settings.threads(); i++) {
+            var task = beforeAndAfter.get(i);
+            var worker = new TestCaseWorkerTask(this, task.getContext(), em);
+            executor.execute(worker);
+        }
 
         try {
-            log.debug("Await end of test case: {}", getTestCase().name());
+            log.debug("Await end of testCase: {}", testCase.name());
             awaitFinish();
 
-            log.debug("All workers done, 1s cooldown");
+            log.debug("All testCase workers is done, 1s cooldown");
             Thread.sleep(1000);
 
         } catch (InterruptedException e) {
@@ -167,9 +169,9 @@ public class TestCaseTask implements Runnable {
         }
 
 
-        log.info("Finish test case: {}", getTestCase().name());
+        log.info("Finish test case: {}", testCase.name());
         finishTime = Instant.now();
-        em.dispatch(new TestCaseFinishedEvent(finishTime, getFlightId(), test));
+        em.dispatch(new TestCaseFinishedEvent(finishTime, getFlightId(), testSuite.name(), testCase.name()));
 
         ThreadContext.remove("testCase");
     }

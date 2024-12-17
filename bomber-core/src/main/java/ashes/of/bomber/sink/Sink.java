@@ -2,10 +2,8 @@ package ashes.of.bomber.sink;
 
 import ashes.of.bomber.tools.Record;
 import ashes.of.bomber.events.EventHandler;
-import ashes.of.bomber.events.FlightFinishedEvent;
-import ashes.of.bomber.events.FlightStartedEvent;
-import ashes.of.bomber.events.TestAppFinishedEvent;
-import ashes.of.bomber.events.TestAppStartedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
+import ashes.of.bomber.events.TestFlightStartedEvent;
 import ashes.of.bomber.events.TestCaseAfterEachEvent;
 import ashes.of.bomber.events.TestCaseBeforeEachEvent;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
@@ -17,16 +15,14 @@ public interface Sink {
 
     default void configure(EventHandler handler) {
         handler .handle(Record.class, this::timeRecorded)
-                .handle(FlightStartedEvent.class, this::beforeFlight)
-                .handle(TestAppStartedEvent.class, this::beforeTestApp)
+                .handle(TestFlightStartedEvent.class, this::beforeTestFlight)
                 .handle(TestSuiteStartedEvent.class, this::beforeTestSuite)
                 .handle(TestCaseStartedEvent.class, this::beforeTestCase)
                 .handle(TestCaseBeforeEachEvent.class, this::beforeEach)
                 .handle(TestCaseAfterEachEvent.class, this::afterEach)
                 .handle(TestCaseFinishedEvent.class, this::afterTestCase)
                 .handle(TestSuiteFinishedEvent.class, this::afterTestSuite)
-                .handle(TestAppFinishedEvent.class, this::afterTestApp)
-                .handle(FlightFinishedEvent.class, this::afterFlight)
+                .handle(TestFlightFinishedEvent.class, this::afterTestFlight)
         ;
     }
 
@@ -42,12 +38,7 @@ public interface Sink {
     /**
      * Invokes then test flight starts
      */
-    default void beforeFlight(FlightStartedEvent event) {}
-
-    /**
-     * Invokes then app starts
-     */
-    default void beforeTestApp(TestAppStartedEvent event) {}
+    default void beforeTestFlight(TestFlightStartedEvent event) {}
 
     /**
      * Invokes before all test cases in suite
@@ -82,11 +73,6 @@ public interface Sink {
     /**
      * Invokes then test app shuts down
      */
-    default void afterTestApp(TestAppFinishedEvent event) {}
-
-    /**
-     * Invokes then test app shuts down
-     */
-    default void afterFlight(FlightFinishedEvent event) {}
+    default void afterTestFlight(TestFlightFinishedEvent event) {}
 
 }

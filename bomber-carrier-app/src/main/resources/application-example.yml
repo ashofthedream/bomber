@@ -21,8 +21,6 @@ bomber:
     - ashes.of.bomber.sink.histogram.HistogramTimelineSink
   watchers:
     - ashes.of.bomber.watcher.Log4jWatcher
-  apps:
-    include:
-      - ashes.of.bomber.example.users.ExampleUsersTestApp
-    build:
-      - ashes.of.bomber.example.accounts.ExampleAccountsTestApp
+  tests:
+    - ashes.of.bomber.example.users.ExampleUsersTestApp
+    - ashes.of.bomber.example.accounts.ExampleAccountsTestApp

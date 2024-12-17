@@ -4,10 +4,8 @@ import ashes.of.bomber.Bomber;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
 import ashes.of.bomber.carrier.mappers.TestFlightMapper;
 import ashes.of.bomber.carrier.services.CarrierService;
-import ashes.of.bomber.events.FlightFinishedEvent;
-import ashes.of.bomber.events.FlightStartedEvent;
-import ashes.of.bomber.events.TestAppFinishedEvent;
-import ashes.of.bomber.events.TestAppStartedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
+import ashes.of.bomber.events.TestFlightStartedEvent;
 import ashes.of.bomber.events.TestCaseAfterEachEvent;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
 import ashes.of.bomber.events.TestCaseStartedEvent;
@@ -22,8 +20,6 @@ import org.springframework.stereotype.Component;
 import java.time.Instant;
 import java.util.concurrent.atomic.AtomicLong;
 
-import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_APP_FINISH;
-import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_APP_START;
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_FINISH;
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_PROGRESS;
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_START;
@@ -49,7 +45,7 @@ public class CarrierFlightProgressHttpSink implements Sink {
     }
 
     @Override
-    public void beforeFlight(FlightStartedEvent event) {
+    public void beforeTestFlight(TestFlightStartedEvent event) {
         send(new SinkEvent()
                 .setId(SinkEvent.nextId())
                 .setType(TEST_FLIGHT_START)
@@ -59,24 +55,13 @@ public class CarrierFlightProgressHttpSink implements Sink {
     }
 
     @Override
-    public void afterFlight(FlightFinishedEvent event) {
+    public void afterTestFlight(TestFlightFinishedEvent event) {
         send(new SinkEvent()
                 .setId(SinkEvent.nextId())
                 .setType(TEST_FLIGHT_FINISH)
                 .setCarrierId(registration.getServiceInstance().getId())
                 .setTimestamp(event.timestamp().toEpochMilli())
                 .setFlightId(event.flightId()));
-    }
-
-    @Override
-    public void beforeTestApp(TestAppStartedEvent event) {
-        send(new SinkEvent()
-                .setId(SinkEvent.nextId())
-                .setType(TEST_APP_START)
-                .setCarrierId(registration.getServiceInstance().getId())
-                .setTimestamp(event.timestamp().toEpochMilli())
-                .setFlightId(event.flightId())
-                .setTestApp(event.testApp()));
     }
 
     @Override
@@ -147,17 +132,6 @@ public class CarrierFlightProgressHttpSink implements Sink {
                 .setTestApp(event.testApp())
                 .setTestSuite(event.testSuite())
         );
-    }
-
-    @Override
-    public void afterTestApp(TestAppFinishedEvent event) {
-        send(new SinkEvent()
-                .setId(SinkEvent.nextId())
-                .setType(TEST_APP_FINISH)
-                .setCarrierId(registration.getServiceInstance().getId())
-                .setTimestamp(event.timestamp().toEpochMilli())
-                .setFlightId(event.flightId())
-                .setTestApp(event.testApp()));
     }
 
     private void send(SinkEvent event) {

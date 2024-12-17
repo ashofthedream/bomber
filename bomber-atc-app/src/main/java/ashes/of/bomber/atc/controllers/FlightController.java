@@ -55,10 +55,8 @@ public class FlightController {
     @PostMapping("/atc/flights/start")
     public Mono<FlightStartedResponse> start(@RequestBody StartFlightRequest request) {
         log.debug("start all flights on all active carriers");
-        var plan = request.getFlight()
-                .setId(flightService.getNextFlightId());
 
-        var flight = flightService.startFlight(TestFlightMapper.toPlan(plan));
+        var flight = flightService.startFlight(TestFlightMapper.toPlan(request.getFlight(), flightService.getNextFlightId()));
         return carrierService.getCarriers()
                 .filter(carrier -> request.getCarriers().isEmpty() || request.getCarriers().contains(carrier.getId()))
                 .flatMap(carrier -> carrierService.start(carrier, flight))

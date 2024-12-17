@@ -8,6 +8,7 @@ import ashes.of.bomber.events.TestSuiteFinishedEvent;
 import ashes.of.bomber.events.TestSuiteStartedEvent;
 import ashes.of.bomber.flight.plan.TestCasePlan;
 import ashes.of.bomber.flight.plan.TestSuitePlan;
+import ashes.of.bomber.pool.WorkerPool;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
 
 public class TestSuiteTask implements Runnable {
     private static final Logger log = LogManager.getLogger();
@@ -26,7 +28,7 @@ public class TestSuiteTask implements Runnable {
     private final TestSuitePlan plan;
     private final TestSuite<Object> testSuite;
 
-    private volatile WorkerPool executor;
+    private volatile ExecutorService executor;
     private volatile Instant startTime;
     private volatile Instant finishTime;
 
@@ -39,16 +41,7 @@ public class TestSuiteTask implements Runnable {
         this.testSuite = testSuite;
     }
 
-    public WorkerPool getExecutor() {
-        return executor;
-    }
-
-    public TestSuiteTask setExecutor(WorkerPool executor) {
-        this.executor = executor;
-        return this;
-    }
-
-    public TestFlightTask getAppState() {
+    public TestFlightTask getTestFlightTask() {
         return parent;
     }
 
@@ -86,44 +79,44 @@ public class TestSuiteTask implements Runnable {
     @Override
     public void run() {
         ThreadContext.put("testSuite", testSuite.name());
-        log.info("Start test suite: {}", testSuite.name());
+        log.info("Start testSuite: {}", testSuite.name());
 
-        log.trace("Reset before & after test suite lifecycle methods");
+        log.trace("Reset before & after testSuite lifecycle methods");
         testSuite.resetBeforeAndAfterSuite();
 
         startTime = Instant.now();
-        em.dispatch(new TestSuiteStartedEvent(startTime, getFlightId(), null, testSuite.name()));
+        em.dispatch(new TestSuiteStartedEvent(startTime, getFlightId(), testSuite.name()));
 
-        int threads = determineWorkerThreadsCount();
-        executor = new WorkerPool(em, threads);
+        int count = determineWorkerThreadsCount();
+        executor = new WorkerPool(count);
+
+        var contexts = new CopyOnWriteArrayList<TestSuiteContextTask>();
+        for (int i = 0; i < count; i++) {
+            contexts.add(new TestSuiteContextTask());
+        }
 
         try {
-            callBeforeSuite();
+            callBeforeSuite(contexts);
 
             plan.testCases()
                     .forEach(plan -> {
                         var testCase = testSuite.getTestCase(plan.name());
-                        if (testCase == null) {
-                            log.warn("Test case: {} not found in test suite: {}, but it exists in the plan",
-                                    plan.name(), testSuite.name());
-                            return;
-                        }
 
                         // merge configuration
                         var merged = mergeConfiguration(plan, testCase);
-                        var child = new TestCaseTask(this, executor, em, plan, testCase, merged);
+                        var child = new TestCaseTask(this, executor, em, plan, testCase, contexts, merged);
                         children.add(child);
                         child.run();
                     });
 
-            callAfterSuite();
+            callAfterSuite(contexts);
 
-            log.info("Finish test suite: {}", testSuite.name());
+            log.info("Finish testSuite: {}", testSuite.name());
             finishTime = Instant.now();
-            em.dispatch(new TestSuiteFinishedEvent(finishTime, getFlightId(), null, testSuite.name()));
+            em.dispatch(new TestSuiteFinishedEvent(finishTime, getFlightId(), testSuite.name()));
 
         } catch (Throwable throwable) {
-            log.error("Run test suite: {} failed", testSuite.name(), throwable);
+            log.error("Run testSuite: {} failed", testSuite.name(), throwable);
         } finally {
             executor.shutdown();
             ThreadContext.remove("testSuite");
@@ -149,11 +142,6 @@ public class TestSuiteTask implements Runnable {
         return plan.testCases().stream()
                 .mapToInt(testCasePlan -> {
                     var testCase = testSuite.getTestCase(testCasePlan.name());
-                    if (testCase == null) {
-                        log.trace("No test case: {} found, return 0", testCasePlan.name());
-                        return 0;
-                    }
-
                     var config = Optional.ofNullable(testCasePlan.configuration())
                             .orElse(testCase.configuration());
 
@@ -163,27 +151,27 @@ public class TestSuiteTask implements Runnable {
                 .orElseThrow(() -> new RuntimeException("Can't determine thread count for test suite: " + testSuite.name()));
     }
 
-    private void callBeforeSuite() throws InterruptedException {
-        var workers = executor.getWorkers();
-        log.debug("Call beforeSuite for all workers: {}", workers.size());
-        var latch = new CountDownLatch(workers.size());
-        workers.forEach(worker -> {
-            worker.run(() -> worker.runBeforeSuite(testSuite, latch));
-        });
+    private void callBeforeSuite(List<TestSuiteContextTask> tasks) throws InterruptedException {
+        log.debug("Call beforeSuite for all workers: {}", tasks.size());
+        var latch = new CountDownLatch(tasks.size());
 
-        log.debug("Await {} workers beforeSuite", workers.size());
+        for (var task : tasks) {
+            executor.execute(() -> task.runBeforeSuite(testSuite, latch));
+        }
+
+        log.debug("Await {} workers beforeSuite", tasks.size());
         latch.await();
     }
 
-    private void callAfterSuite() throws InterruptedException {
-        var workers = executor.getWorkers();
-        log.debug("Call afterSuite for all workers: {}", workers.size());
-        var latch = new CountDownLatch(workers.size());
-        workers.forEach(worker -> {
-            worker.run(() -> worker.runAfterSuite(testSuite, latch));
-        });
+    private void callAfterSuite(List<TestSuiteContextTask> tasks) throws InterruptedException {
+        log.debug("Call afterSuite for all workers: {}", tasks.size());
+        var latch = new CountDownLatch(tasks.size());
 
-        log.debug("Await {} workers afterSuite", workers.size());
+        for (var task : tasks) {
+            executor.execute(() -> task.runAfterSuite(testSuite, latch));
+        }
+
+        log.debug("Await {} workers afterSuite", tasks.size());
         latch.await();
     }
 }

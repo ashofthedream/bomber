@@ -1,6 +1,6 @@
 package ashes.of.bomber.carrier.dto.carrier;
 
-import ashes.of.bomber.carrier.dto.flight.TestAppDto;
+import ashes.of.bomber.carrier.dto.flight.TestGroupDto;
 
 import java.net.URI;
 import java.util.List;
@@ -8,7 +8,7 @@ import java.util.List;
 public class CarrierDto {
     private String id;
     private URI uri;
-    private List<TestAppDto> apps;
+    private List<TestGroupDto> groups;
 
     public String getId() {
         return id;
@@ -28,12 +28,12 @@ public class CarrierDto {
         return this;
     }
 
-    public List<TestAppDto> getApps() {
-        return apps;
+    public List<TestGroupDto> getGroups() {
+        return groups;
     }
 
-    public CarrierDto setApps(List<TestAppDto> apps) {
-        this.apps = apps;
+    public CarrierDto setGroups(List<TestGroupDto> groups) {
+        this.groups = groups;
         return this;
     }
 }

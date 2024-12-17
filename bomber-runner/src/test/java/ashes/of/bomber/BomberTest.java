@@ -1,10 +1,10 @@
 package ashes.of.bomber;
 
-import ashes.of.bomber.annotations.LoadTestSuiteGroup;
+import ashes.of.bomber.annotations.LoadTestGroup;
 import ashes.of.bomber.annotations.LoadTestCase;
 import ashes.of.bomber.annotations.LoadTestSettings;
 import ashes.of.bomber.annotations.LoadTestSuite;
-import ashes.of.bomber.builder.BomberBuilder;
+import ashes.of.bomber.builders.BomberBuilder;
 import ashes.of.bomber.events.TestCaseAfterEachEvent;
 import ashes.of.bomber.sink.Sink;
 import org.apache.logging.log4j.LogManager;
@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class BomberTest {
     private static final Logger log = LogManager.getLogger();
 
-    @LoadTestSuiteGroup
+    @LoadTestGroup
     @LoadTestSettings(time = 1)
     @LoadTestSuite
     public static class DummyLoadTest {

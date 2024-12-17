@@ -1,8 +1,8 @@
 package ashes.of.bomber.carrier.config;
 
 import ashes.of.bomber.Bomber;
-import ashes.of.bomber.builder.BomberBuilder;
-import ashes.of.bomber.builder.TestAppBuilder;
+import ashes.of.bomber.builders.BomberBuilder;
+import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.carrier.config.properties.BomberProperties;
 import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.watcher.Watcher;
@@ -25,8 +25,7 @@ public class BomberConfiguration {
 
         var builder = new BomberBuilder();
 
-
-        properties.getSinks().forEach(name -> {
+        properties.sinks().forEach(name -> {
             log.debug("Found sink: {}", name);
             try {
                 Class<?> cls = Class.forName(name);
@@ -37,7 +36,7 @@ public class BomberConfiguration {
             }
         });
 
-        properties.getWatchers().forEach(name -> {
+        properties.watchers().forEach(name -> {
             log.debug("Found watcher: {}", name);
             try {
                 Class<?> cls = Class.forName(name);
@@ -48,26 +47,18 @@ public class BomberConfiguration {
             }
         });
 
-        properties.getApps().getInclude().forEach(name -> {
+        properties.tests().forEach(name -> {
             log.debug("Found app to include: {}", name);
             try {
                 Class<?> cls = Class.forName(name);
+
+                // if it's created via builder
+                // Constructor<?> constructor = cls.getConstructor();
+                // var supplier = (Supplier<TestGroupBuilder>) constructor.newInstance();
+                // builder.add(supplier.get());
                 builder.add(cls);
             } catch (Throwable e) {
                 log.warn("No class found for app: {}, skip it", name, e);
-            }
-        });
-
-        properties.getApps().getBuild().forEach(name -> {
-            log.debug("Found app to build: {}", name);
-
-            try {
-                Class<?> cls = Class.forName(name);
-                Constructor<?> constructor = cls.getConstructor();
-                var supplier = (Supplier<TestAppBuilder>) constructor.newInstance();
-                builder.add(supplier.get());
-            } catch (Throwable e) {
-                log.warn("No class found for app: {} or some other bad thing happened, skip it", name, e);
             }
         });
 

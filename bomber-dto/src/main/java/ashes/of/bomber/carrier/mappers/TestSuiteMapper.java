@@ -8,12 +8,12 @@ public class TestSuiteMapper {
 
 
     public static TestSuitePlan toPlan(TestSuiteDto testSuite) {
-        var testCases = testSuite.getTestCases()
+        var testCases = testSuite.testCases()
                 .stream()
                 .map(TestCaseMapper::toPlan)
                 .toList();
 
-        return new TestSuitePlan(testSuite.getName(), testCases);
+        return new TestSuitePlan(testSuite.name(), testCases);
     }
 
     public static <T> TestSuiteDto toDto(TestSuite<T> testSuite) {
@@ -22,9 +22,7 @@ public class TestSuiteMapper {
                 .map(TestCaseMapper::toDto)
                 .toList();
 
-        return new TestSuiteDto()
-                .setName(testSuite.name())
-                .setTestCases(testCases);
+        return new TestSuiteDto(testSuite.name(), testCases);
     }
 
     public static TestSuiteDto toDto(TestSuitePlan testSuite) {
@@ -33,8 +31,6 @@ public class TestSuiteMapper {
                 .map(TestCaseMapper::toDto)
                 .toList();
 
-        return new TestSuiteDto()
-                .setName(testSuite.name())
-                .setTestCases(testCases);
+        return new TestSuiteDto(testSuite.name(), testCases);
     }
 }

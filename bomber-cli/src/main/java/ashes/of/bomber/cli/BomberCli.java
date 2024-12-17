@@ -1,14 +1,14 @@
 package ashes.of.bomber.cli;
 
 import ashes.of.bomber.Bomber;
-import ashes.of.bomber.builder.BomberBuilder;
-import ashes.of.bomber.builder.ConfigurationBuilder;
-import ashes.of.bomber.builder.TestAppBuilder;
-import ashes.of.bomber.builder.TestCaseBuilder;
+import ashes.of.bomber.builders.BomberBuilder;
+import ashes.of.bomber.builders.ConfigurationBuilder;
+import ashes.of.bomber.builders.TestGroupBuilder;
+import ashes.of.bomber.builders.TestCaseBuilder;
 import ashes.of.bomber.cli.config.BomberConfig;
 import ashes.of.bomber.cli.config.HttpRequestConfig;
 import ashes.of.bomber.cli.config.TestCaseConfig;
-import ashes.of.bomber.builder.SettingsBuilder;
+import ashes.of.bomber.builders.SettingsBuilder;
 import ashes.of.bomber.configuration.dto.ConfigurationDto;
 import ashes.of.bomber.configuration.dto.SettingsDto;
 import ashes.of.bomber.sink.Sink;
@@ -53,19 +53,7 @@ public class BomberCli implements Runnable {
     public void run() {
         var config = createBomberConfig();
         var bomber = createBomber(config);
-        var report = bomber.start();
-        report.testApps().forEach(ta ->
-                ta.testSuites().forEach(ts -> {
-                    ts.testCases().forEach(tc -> {
-                        log.info("Report for {}.{}.{} is ready: total iterations {} over {}ms with {} errors",
-                                ta.plan().name(), ts.name(), tc.name(),
-                                tc.iterationsCount(),
-                                tc.totalTimeElapsed(),
-                                tc.errorsCount());
-
-                    });
-                })
-        );
+        bomber.start();
 
         Sleep.sleepQuietlyExact(1000);
     }
@@ -117,7 +105,7 @@ public class BomberCli implements Runnable {
     }
 
     private Bomber createBomber(BomberConfig config) {
-        var app = new TestAppBuilder()
+        var app = new TestGroupBuilder()
                 .name("cli")
                 .createSuite(suite -> {
                     suite.name("cli");

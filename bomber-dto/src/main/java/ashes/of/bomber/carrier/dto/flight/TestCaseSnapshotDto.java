@@ -5,7 +5,7 @@ import ashes.of.bomber.configuration.dto.SettingsDto;
 public class TestCaseSnapshotDto {
     private String name;
     private SettingsDto settings;
-    private long startTime;
+    private Long startTime;
     private Long finishTime;
 
     private long currentIterationsCount;
@@ -29,11 +29,11 @@ public class TestCaseSnapshotDto {
         return this;
     }
 
-    public long getStartTime() {
+    public Long getStartTime() {
         return startTime;
     }
 
-    public TestCaseSnapshotDto setStartTime(long startTime) {
+    public TestCaseSnapshotDto setStartTime(Long startTime) {
         this.startTime = startTime;
         return this;
     }

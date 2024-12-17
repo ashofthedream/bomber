@@ -1,10 +1,11 @@
 package ashes.of.bomber.example.users.services;
 
 import ashes.of.bomber.example.accounts.client.AccountClient;
-import ashes.of.bomber.example.dto.CreateAccountsRequest;
+import ashes.of.bomber.example.dto.CreateAccountRequest;
 import ashes.of.bomber.example.dto.CreateAccountsResponse;
 import ashes.of.bomber.example.dto.GetAccountsResponse;
 import ashes.of.bomber.example.models.User;
+import ashes.of.bomber.example.models.UserWithAccounts;
 import org.ajbrown.namemachine.NameGenerator;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
@@ -35,12 +36,9 @@ public class UserService {
 
         usersById.put(user.getId(), user);
 
-        return accountClient.createAccounts(new CreateAccountsRequest().setUser(user))
-                .map(CreateAccountsResponse::getAccounts)
-                .map(accounts -> {
-                    user.setAccounts(accounts);
-                    return user;
-                });
+        return accountClient.createAccounts(new CreateAccountRequest(user.getId(), "EXAMPLE"))
+                .map(CreateAccountsResponse::accounts)
+                .map(accounts -> user);
     }
 
     public Mono<User> getUser(long userId) {
@@ -51,16 +49,13 @@ public class UserService {
         return Mono.just(user);
     }
 
-    public Mono<User> getUserWithAccounts(long userId) {
+    public Mono<UserWithAccounts> getUserWithAccounts(long userId) {
         return getUser(userId)
                 .flatMap(user -> {
                     return accountClient.getAccountsByUser(userId)
-                            .map(GetAccountsResponse::getAccounts)
-                            .map(accounts -> {
-                                user.setAccounts(accounts);
+                            .map(GetAccountsResponse::accounts)
+                            .map(accounts -> new UserWithAccounts(user, accounts));
 
-                                return user;
-                            });
                 });
     }
 

@@ -3,9 +3,9 @@ package ashes.of.bomber.benchmark;
 import ashes.of.bomber.annotations.LoadTestSettings;
 import ashes.of.bomber.annotations.LoadTestCase;
 import ashes.of.bomber.annotations.LoadTestSuite;
-import ashes.of.bomber.builder.BomberBuilder;
-import ashes.of.bomber.builder.TestSuiteBuilder;
-import ashes.of.bomber.builder.TestAppBuilder;
+import ashes.of.bomber.builders.BomberBuilder;
+import ashes.of.bomber.builders.TestSuiteBuilder;
+import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.sink.Log4jSink;
 import ashes.of.bomber.tools.Tools;
 import org.HdrHistogram.ConcurrentHistogram;
@@ -62,14 +62,14 @@ public class AnnotationProcessingBenchmark {
 
         TestSuiteBuilder<Test> suite = new TestSuiteBuilder<Test>()
                 .name("suite-with-builder")
-                .withContext(test)
+                .withSharedContext(test)
                 .config(config -> config
                     .settings(settings -> settings.setThreads(1)))
                 .testCase("test", Test::test);
 
         new BomberBuilder()
                 .sink(new Log4jSink())
-                .add(new TestAppBuilder()
+                .add(new TestGroupBuilder()
                         .name("application-with-builder")
                         .addSuite(suite))
                 .build()
@@ -83,7 +83,7 @@ public class AnnotationProcessingBenchmark {
 
         new BomberBuilder()
                 .sink(new Log4jSink())
-                .add(new TestAppBuilder()
+                .add(new TestGroupBuilder()
                         .name("application-with-annotations")
                         .testSuiteObject(test))
                 .build()

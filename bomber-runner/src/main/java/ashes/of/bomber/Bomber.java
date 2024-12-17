@@ -1,8 +1,8 @@
 package ashes.of.bomber;
 
-import ashes.of.bomber.builder.TestAppBuilder;
+import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.configuration.Configuration;
-import ashes.of.bomber.core.TestSuiteGroup;
+import ashes.of.bomber.core.TestGroup;
 import ashes.of.bomber.core.TestSuite;
 import ashes.of.bomber.events.EventMachine;
 import ashes.of.bomber.flight.plan.TestCasePlan;
@@ -23,7 +23,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -37,13 +36,13 @@ public class Bomber {
     private final ScheduledExecutorService watcherEx = Executors.newSingleThreadScheduledExecutor(BomberThreadFactory.WATCHER_FACTORY);
 
     private final EventMachine em = new EventMachine();
-    private final List<Watcher> watchers = new CopyOnWriteArrayList<>();
-    private final List<TestSuiteGroup> apps;
+    private final List<Watcher> watchers;
+    private final List<TestGroup> groups;
 
-    public Bomber(List<Sink> sinks, List<Watcher> watchers, List<TestSuiteGroup> apps) {
+    public Bomber(List<Sink> sinks, List<Watcher> watchers, List<TestGroup> groups) {
         sinks.forEach(this::addSink);
-        watchers.forEach(this::addWatcher);
-        this.apps = apps;
+        this.watchers = watchers;
+        this.groups = groups;
     }
 
     public Bomber addSink(Sink sink) {
@@ -56,21 +55,27 @@ public class Bomber {
         return this;
     }
 
-
-    public List<TestSuiteGroup> getApps() {
-        return apps;
+    public List<TestGroup> getTestGroups() {
+        return groups;
     }
 
-    public Bomber add(Class<?> app) {
-        return add(TestAppBuilder.create(app));
+    public List<TestSuite<?>> getTestSuites() {
+        return groups.stream()
+                .map(TestGroup::testSuites)
+                .flatMap(Collection::stream)
+                .toList();
     }
 
-    public Bomber add(TestAppBuilder builder) {
+    public Bomber add(Class<?> cls) {
+        return add(TestGroupBuilder.create(cls));
+    }
+
+    public Bomber add(TestGroupBuilder builder) {
         return add(builder.build());
     }
 
-    public Bomber add(TestSuiteGroup app) {
-        apps.add(app);
+    public Bomber add(TestGroup app) {
+        groups.add(app);
         return this;
     }
 
@@ -80,8 +85,7 @@ public class Bomber {
             throw new IllegalStateException("Invalid runner state: already exists for flightId: " + current.getPlan().flightId());
         }
 
-        log.info("Start flight: {} with plan:", plan.flightId());
-        printFlightPlan(plan);
+        printTestFlightPlan(plan);
 
         // todo check that application isn't idle
         log.debug("Start watchers, watch every {}s", 1);
@@ -89,7 +93,7 @@ public class Bomber {
                 .map(watcher -> watcherEx.scheduleAtFixedRate(() -> watcher.watch(getSnapshot()), 0, 1, TimeUnit.SECONDS))
                 .toList();
 
-        var task = new TestFlightTask(plan, em, apps);
+        var task = new TestFlightTask(plan, em, groups);
         this.testFlightTask = task;
 
         try {
@@ -105,7 +109,7 @@ public class Bomber {
     }
 
     public void start() {
-        start(defaultFlightPlan());
+        start(defaultTestFlightPlan());
     }
 
 
@@ -118,16 +122,16 @@ public class Bomber {
     }
 
     public void stop() {
-        var r = testFlightTask;
-        if (r != null) {
-            r.stop();
+        var task = testFlightTask;
+        if (task != null) {
+            task.stop();
         }
     }
 
     public void await() throws InterruptedException {
-        var r = testFlightTask;
-        if (r != null) {
-            r.await();
+        var task = testFlightTask;
+        if (task != null) {
+            task.await();
         }
     }
 
@@ -138,19 +142,12 @@ public class Bomber {
         return task != null ? task.getSnapshot() : null;
     }
 
-    private TestFlightPlan defaultFlightPlan() {
-        var apps = this.apps.stream()
-                .map(this::defaultTestAppPlan)
-                .flatMap(Collection::stream)
-                .toList();
-
-        return new TestFlightPlan(System.currentTimeMillis() - 1630454400000L, apps);
-    }
-
-    private List<TestSuitePlan> defaultTestAppPlan(TestSuiteGroup app) {
-        return app.testSuites().stream()
+    private TestFlightPlan defaultTestFlightPlan() {
+        var suites = getTestSuites().stream()
                 .map(this::defaultTestSuitePlan)
                 .toList();
+
+        return new TestFlightPlan(System.currentTimeMillis() - 1734447600000L, suites);
     }
 
     private TestSuitePlan defaultTestSuitePlan(TestSuite<?> testSuite) {
@@ -162,15 +159,15 @@ public class Bomber {
     }
 
 
-    private static void printFlightPlan(TestFlightPlan flightPlan) {
+    private static void printTestFlightPlan(TestFlightPlan flightPlan) {
+        log.info("Start Test Flight: {}", flightPlan.flightId());
         flightPlan.testSuites().forEach(testSuite -> {
-            log.info("\tTest Suite: {}", testSuite.name());
             testSuite.testCases().forEach(testCase -> {
                 var settings = Optional.ofNullable(testCase.configuration())
                         .map(Configuration::settings)
                         .orElse(null);
 
-                log.info("\t\tTest Case: {}, with: {}", testCase.name(), settings);
+                log.info(" - {}.{}, with: {}", testSuite.name(), testCase.name(), settings);
             });
         });
     }

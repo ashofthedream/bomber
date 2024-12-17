@@ -1,41 +1,36 @@
 package ashes.of.bomber.carrier.mappers;
 
-import ashes.of.bomber.carrier.dto.flight.TestAppSnapshotDto;
 import ashes.of.bomber.carrier.dto.flight.TestCaseSnapshotDto;
 import ashes.of.bomber.carrier.dto.flight.TestFlightSnapshotDto;
 import ashes.of.bomber.carrier.dto.flight.TestFlightDto;
 import ashes.of.bomber.carrier.dto.flight.TestSuiteSnapshotDto;
 import ashes.of.bomber.carrier.dto.flight.WorkerSnapshotDto;
 import ashes.of.bomber.flight.plan.TestFlightPlan;
-import ashes.of.bomber.snapshots.TestAppSnapshot;
 import ashes.of.bomber.snapshots.TestCaseSnapshot;
 import ashes.of.bomber.snapshots.TestFlightSnapshot;
 import ashes.of.bomber.snapshots.TestSuiteSnapshot;
-import ashes.of.bomber.snapshots.WorkerSnapshot;
+import ashes.of.bomber.snapshots.TestCaseWorkerSnapshot;
 
 import javax.annotation.Nullable;
-import java.util.stream.Collectors;
 
 public class TestFlightMapper {
 
-    public static TestFlightPlan toPlan(TestFlightDto flight) {
-        var testApps = flight.getTestApps()
+    public static TestFlightPlan toPlan(TestFlightDto flight, long flightId) {
+        var testApps = flight.testSuites()
                 .stream()
-                .map(TestAppMapper::toPlan)
+                .map(TestSuiteMapper::toPlan)
                 .toList();
 
-        return new TestFlightPlan(flight.getId(), testApps);
+        return new TestFlightPlan(flightId, testApps);
     }
 
     public static TestFlightDto toDto(TestFlightPlan flight) {
-        var testApps = flight.testApps()
+        var testSuites = flight.testSuites()
                 .stream()
-                .map(TestAppMapper::toDto)
+                .map(TestSuiteMapper::toDto)
                 .toList();
 
-        return new TestFlightDto()
-                .setId(flight.flightId())
-                .setTestApps(testApps);
+        return new TestFlightDto(flight.flightId(), testSuites);
     }
 
     @Nullable
@@ -50,17 +45,6 @@ public class TestFlightMapper {
                 .setWorkers(snapshot.workers().stream()
                         .map(TestFlightMapper::toDto)
                         .toList());
-    }
-
-    @Nullable
-    public static TestAppSnapshotDto toDto(@Nullable TestAppSnapshot snapshot) {
-        if (snapshot == null) {
-            return null;
-        }
-
-        return new TestAppSnapshotDto()
-                .setName(snapshot.name())
-                .setCurrent(toDto(snapshot.current()));
     }
 
     @Nullable
@@ -89,7 +73,7 @@ public class TestFlightMapper {
                 .setErrorsCount(snapshot.errorsCount());
     }
 
-    public static WorkerSnapshotDto toDto(WorkerSnapshot state) {
+    public static WorkerSnapshotDto toDto(TestCaseWorkerSnapshot state) {
         return new WorkerSnapshotDto()
                 .setName(state.worker())
                 .setIterationsCount(state.currentIterationsCount())

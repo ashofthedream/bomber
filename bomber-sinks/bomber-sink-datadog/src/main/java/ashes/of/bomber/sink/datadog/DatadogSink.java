@@ -25,7 +25,6 @@ public class DatadogSink implements Sink {
                 .orElse("");
 
         client.timer("bomber_stopwatch_records")
-                .tag("testApp",     it.test().testApp())
                 .tag("testSuite",   it.test().testSuite())
                 .tag("testCase",    it.test().testCase())
                 .tag("thread",      it.thread())
@@ -41,9 +40,8 @@ public class DatadogSink implements Sink {
                 .orElse("");
 
         client.timer("bomber_tests")
-                .tag("testApp",     event.test().testApp())
-                .tag("testSuite",   event.test().testSuite())
-                .tag("testCase",    event.test().testCase())
+                .tag("testSuite",   event.testSuite())
+                .tag("testCase",    event.testCase())
                 .tag("thread",      event.worker())
                 .tag("error",       error)
                 .nanos(event.elapsed());

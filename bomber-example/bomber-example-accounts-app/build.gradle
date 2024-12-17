@@ -3,7 +3,7 @@ version = '1.0.0-SNAPSHOT'
 
 buildscript {
     dependencies {
-        classpath 'org.springframework.boot:spring-boot-gradle-plugin:2.6.0'
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.3.4"
     }
 }
 
@@ -14,13 +14,7 @@ apply plugin: 'io.spring.dependency-management'
 
 tasks {
     bootJar {
-        archiveFileName = "bomber-example-accounts--app.jar"
-    }
-}
-
-task version {
-    doLast {
-        println project.version
+        archiveFileName = "bomber-example-accounts-app.jar"
     }
 }
 
@@ -28,19 +22,19 @@ task version {
 configurations {
     all {
         exclude module: 'spring-boot-starter-logging'
+        exclude module: 'slf4j-log4j12'
     }
 }
 
 
+
 dependencies {
     implementation project(':bomber-example:bomber-example-common')
+
     implementation 'org.ajbrown:name-machine:1.0.0'
 
+    implementation 'org.springframework.boot:spring-boot-devtools'
     implementation 'org.springframework.boot:spring-boot-starter-log4j2'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
-    implementation 'org.springframework.boot:spring-boot-devtools'
 
-    testImplementation project(':bomber-core')
-    testImplementation project(':bomber-runner')
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'}

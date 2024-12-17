@@ -4,6 +4,7 @@ import ashes.of.bomber.example.dto.CreateUserRequest;
 import ashes.of.bomber.example.dto.CreateUserResponse;
 import ashes.of.bomber.example.dto.GetUsersResponse;
 import ashes.of.bomber.example.models.User;
+import ashes.of.bomber.example.models.UserWithAccounts;
 import ashes.of.bomber.example.users.services.UserService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -35,8 +36,8 @@ public class UserController {
         if (withProbability(0.01))
             return Mono.error(new RuntimeException("Can't create user"));
 
-        return userService.createUser(request.getUsername())
-                .map(user -> new CreateUserResponse().setUser(user));
+        return userService.createUser(request.username())
+                .map(CreateUserResponse::new);
     }
 
     @GetMapping("/users/{id}")
@@ -51,7 +52,7 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}/all")
-    public Mono<User> getUserWithAccounts(@PathVariable("id") Long userId) {
+    public Mono<UserWithAccounts> getUserWithAccounts(@PathVariable("id") Long userId) {
         log.debug("get user: {} with accounts", userId);
         sleepQuietlyAround(withProbability(0.05) ? 100 : 20);
 
@@ -71,7 +72,7 @@ public class UserController {
 
         return userService.getAllUsers()
                 .collectList()
-                .map(users -> new GetUsersResponse().setUsers(users));
+                .map(GetUsersResponse::new);
 
     }
 }

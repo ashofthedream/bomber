@@ -2,10 +2,10 @@ package ashes.of.bomber.carrier.controllers;
 
 import ashes.of.bomber.Bomber;
 import ashes.of.bomber.carrier.dto.requests.FlightStartedResponse;
-import ashes.of.bomber.carrier.dto.requests.GetApplicationsResponse;
+import ashes.of.bomber.carrier.dto.requests.GetTestGroupsResponse;
 import ashes.of.bomber.carrier.dto.requests.StartFlightRequest;
 import ashes.of.bomber.carrier.mappers.TestFlightMapper;
-import ashes.of.bomber.carrier.mappers.TestAppMapper;
+import ashes.of.bomber.carrier.mappers.TestSuiteGroupMapper;
 import ashes.of.bomber.flight.plan.TestFlightPlan;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,15 +29,15 @@ public class ApplicationController {
     }
 
     @GetMapping("/carrier/applications")
-    public Mono<GetApplicationsResponse> getApplications() {
+    public Mono<GetTestGroupsResponse> getApplications() {
         log.debug("get applications");
 
-        var apps = bomber.getApps()
+        var groups = bomber.getTestGroups()
                 .stream()
-                .map(TestAppMapper::toDto)
+                .map(TestSuiteGroupMapper::toDto)
                 .toList();
 
-        return Mono.just(new GetApplicationsResponse(apps));
+        return Mono.just(new GetTestGroupsResponse(groups));
     }
 
     @PostMapping("/carrier/applications/start")
