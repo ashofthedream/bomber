@@ -16,21 +16,12 @@ import javax.annotation.Nullable;
 public class TestFlightMapper {
 
     public static TestFlightPlan toPlan(TestFlightDto flight, long flightId) {
-        var testApps = flight.testSuites()
+        var testSuites = flight.testSuites()
                 .stream()
                 .map(TestSuiteMapper::toPlan)
                 .toList();
 
-        return new TestFlightPlan(flightId, testApps);
-    }
-
-    public static TestFlightDto toDto(TestFlightPlan flight) {
-        var testSuites = flight.testSuites()
-                .stream()
-                .map(TestSuiteMapper::toDto)
-                .toList();
-
-        return new TestFlightDto(flight.flightId(), testSuites);
+        return new TestFlightPlan(flightId, testSuites);
     }
 
     @Nullable
@@ -40,7 +31,7 @@ public class TestFlightMapper {
         }
 
         return new TestFlightSnapshotDto()
-                .setPlan(TestFlightMapper.toDto(snapshot.plan()))
+                .setPlan(snapshot.plan())
                 .setCurrent(toDto(snapshot.current()))
                 .setWorkers(snapshot.workers().stream()
                         .map(TestFlightMapper::toDto)

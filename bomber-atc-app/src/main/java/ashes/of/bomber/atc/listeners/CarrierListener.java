@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.listeners;
 
+import ashes.of.bomber.atc.dto.events.ActiveCarriersWebSocketEvent;
 import ashes.of.bomber.atc.services.CarrierService;
 import ashes.of.bomber.atc.services.WebSocketService;
 import org.apache.logging.log4j.LogManager;
@@ -28,6 +29,7 @@ public class CarrierListener implements DependencyWatcherListener {
         carrierService.getCarriers()
                 .flatMap(carrierService::status)
                 .collectList()
-                .subscribe(webSocketService::sendCarriers);
+                .map(ActiveCarriersWebSocketEvent::new)
+                .subscribe(webSocketService::send);
     }
 }

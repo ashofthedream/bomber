@@ -28,7 +28,7 @@ services:
     ports:
       - "8082:8082"
     environment:
-      EXAMPLE_ACCOUNTS_APP_URL: "bomber-example-accounts:8083"
+      BOMBER_EXAMPLE_ACCOUNTS_APP_URL: "bomber-example-accounts:8083"
 
   bomber-example-app:
     build:
@@ -42,8 +42,8 @@ services:
     ports:
       - "8081:8081"
     environment:
-      EXAMPLE_ACCOUNTS_APP_URL: "bomber-example-accounts:8083"
-      EXAMPLE_USERS_APP_URL: "bomber-example-users:8082"
+      BOMBER_EXAMPLE_ACCOUNTS_APP_URL: "bomber-example-accounts:8083"
+      BOMBER_EXAMPLE_USERS_APP_URL: "bomber-example-users:8082"
 
   bomber-atc-app:
     build:

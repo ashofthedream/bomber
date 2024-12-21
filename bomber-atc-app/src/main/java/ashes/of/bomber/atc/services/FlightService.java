@@ -1,5 +1,9 @@
 package ashes.of.bomber.atc.services;
 
+import ashes.of.bomber.atc.dto.events.FlightHistogramWebSocketEvent;
+import ashes.of.bomber.atc.dto.events.FlightLogWebSocketEvent;
+import ashes.of.bomber.atc.dto.events.FlightProgressWebSocketEvent;
+import ashes.of.bomber.atc.dto.events.FlightStartedWebSocketEvent;
 import ashes.of.bomber.atc.models.Flight;
 import ashes.of.bomber.atc.models.FlightProgress;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
@@ -16,7 +20,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 @Service
@@ -24,7 +28,7 @@ public class FlightService {
     private static final Logger log = LogManager.getLogger();
 
     private final AtomicLong flightIdSeq = new AtomicLong();
-    private final Map<Long, Flight> flights = new ConcurrentHashMap<>();
+    private final Map<Long, Flight> flights = new ConcurrentSkipListMap<>();
 
     @Nullable
     private volatile Flight active;
@@ -46,15 +50,18 @@ public class FlightService {
             log.warn("Already has active flight and it's not over, but today I don't cate about it");
         }
 
-        Flight flight = new Flight(plan);
+        long flightId = Optional.ofNullable(plan.flightId())
+                .orElseGet(flightIdSeq::incrementAndGet);
+
+        var flight = new Flight(flightId, plan);
         active = flight;
-        flights.put(flight.getPlan().flightId(), flight);
-        webSocketService.sendFlightStarted(flight);
+        flights.put(flightId, flight);
+        webSocketService.send(new FlightStartedWebSocketEvent(flight.getPlan()));
         return flight;
     }
 
     public void handle(SinkEvent event) {
-        var flight = flights.computeIfAbsent(event.getFlightId(), flightId -> new Flight(new TestFlightPlan(flightId, List.of())));
+        var flight = flights.computeIfAbsent(event.getFlightId(), flightId -> new Flight(flightIdSeq.incrementAndGet(), new TestFlightPlan(flightId, List.of())));
         flight.add(event);
 
         switch (event.getType()) {
@@ -75,24 +82,24 @@ public class FlightService {
                                     .setErrorsCount(snapshot.getErrorsCount());
 
                             flight.addProgress(event.getCarrierId(), progress);
-                            webSocketService.sendFlightProgress(progress);
+                            webSocketService.send(new FlightProgressWebSocketEvent(progress));
                         });
                 break;
 
             case TEST_CASE_HISTOGRAM:
                 flight.addHistogramPoints(event.getCarrierId(), event.getHistograms());
-                webSocketService.sendFlightHistogram(event.getHistograms());
+                webSocketService.send(new FlightHistogramWebSocketEvent(event.getHistograms()));
               break;
 
             default:
-                webSocketService.sendFlightEvent(event);
+                webSocketService.send(new FlightLogWebSocketEvent(event));
         }
 
 
 
         if (flight.isOver()) {
             log.info("Looks like flight: {} is over, remove from active", flight.getPlan().flightId());
-            webSocketService.sendFlightFinished(flight);
+            webSocketService.send(new FlightStartedWebSocketEvent(flight.getPlan()));
             active = null;
         }
     }

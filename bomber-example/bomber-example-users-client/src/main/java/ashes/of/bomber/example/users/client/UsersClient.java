@@ -24,11 +24,9 @@ public class UsersClient {
                 .uri("/users/create")
                 .body(BodyInserters.fromValue(request))
                 .exchangeToMono(response -> {
-
                     if (response.statusCode().isError()) {
                         throw new RuntimeException("Invalid request: " + response.statusCode());
                     }
-
 
                     return response.bodyToMono(CreateUserResponse.class);
                 });

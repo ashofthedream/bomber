@@ -42,7 +42,7 @@ public class UserControllerLoadTest {
 
     @LoadTestCase(async = true)
     public void createUser(Tools tools) {
-        var stopwatch = tools.stopwatch("createUser");
+        var stopwatch = tools.stopwatch();
         usersClient.createUser(new CreateUserRequest("username#" + random.nextLong()))
                 .subscribe(user -> {
                     // todo add additional checks
@@ -52,7 +52,7 @@ public class UserControllerLoadTest {
 
     @LoadTestCase(async = true)
     public void getUserById(Tools tools) {
-        var stopwatch = tools.stopwatch("getUserById");
+        var stopwatch = tools.stopwatch();
         usersClient.getUser(random.nextInt(1000) + 1)
                 .subscribe(user -> {
                     // todo add additional checks
@@ -62,11 +62,10 @@ public class UserControllerLoadTest {
 
     @LoadTestCase
     public void getUserWithAccounts(Tools tools) {
-        var stopwatch = tools.stopwatch("getUserWithAccounts");
+        var stopwatch = tools.stopwatch();
         long userId = random.nextInt(1000) + 1;
         usersClient.getUserWithAccounts(userId)
                 .subscribe(user -> {
-
                     if (!Objects.equals(userId, user.user().getId())) {
                         throw new RuntimeException("Invalid user returned, expected: " + userId + ", got: " + user.user().getId());
                     }
@@ -78,7 +77,7 @@ public class UserControllerLoadTest {
 
     @LoadTestCase
     public void getAllUsers(Tools tools) {
-        var stopwatch = tools.stopwatch("getAllUsers");
+        var stopwatch = tools.stopwatch();
         usersClient.getUsers()
                 .subscribe(users -> {
                     // todo add additional checks

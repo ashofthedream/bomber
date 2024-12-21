@@ -16,5 +16,5 @@ dependencies {
     implementation project(':bomber-example:bomber-example-users-tests')
 
     implementation 'org.apache.logging.log4j:log4j-slf4j-impl:2.14.1'
-    implementation 'org.springframework.boot:spring-boot-starter-webflux:3.3.4'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.1'
 }

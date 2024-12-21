@@ -1,17 +1,19 @@
 package ashes.of.bomber.carrier.dto.flight;
 
+import ashes.of.bomber.flight.plan.TestFlightPlan;
+
 import java.util.List;
 
 public class TestFlightSnapshotDto {
-    private TestFlightDto plan;
+    private TestFlightPlan plan;
     private TestSuiteSnapshotDto current;
     private List<WorkerSnapshotDto> workers;
 
-    public TestFlightDto getPlan() {
+    public TestFlightPlan getPlan() {
         return plan;
     }
 
-    public TestFlightSnapshotDto setPlan(TestFlightDto plan) {
+    public TestFlightSnapshotDto setPlan(TestFlightPlan plan) {
         this.plan = plan;
         return this;
     }

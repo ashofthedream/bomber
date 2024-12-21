@@ -25,13 +25,14 @@ public class AccountService {
                 .filter(account -> Objects.equals(account.getType(), type))
                 .findFirst()
                 .ifPresent(exists -> {
-                    throw new RuntimeException("Account with ");
+                    throw new RuntimeException("Account with given type: %s is already exists".formatted(type));
                 });
 
 
         var account = new Account()
                 .setId(idSeq.incrementAndGet())
                 .setUserId(userId)
+                .setType(type)
                 .setAmount(BigDecimal.valueOf(1000));
 
         accounts.put(account.getId(), account);

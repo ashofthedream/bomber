@@ -4,6 +4,7 @@ import ashes.of.bomber.builders.BarrierBuilder;
 import ashes.of.bomber.builders.BomberBuilder;
 import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.builders.SettingsBuilder;
+import ashes.of.bomber.builders.TestGroupBuilderProvider;
 import ashes.of.bomber.example.accounts.client.AccountClient;
 import ashes.of.bomber.example.accounts.tests.AccountControllerLoadTest;
 import ashes.of.bomber.example.utils.SleepUtils;
@@ -17,12 +18,11 @@ import org.apache.logging.log4j.Logger;
 
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
-import java.util.function.Supplier;
 
 /**
  * Example test application with some test cases built via builder
  */
-public class ExampleAccountsTestApp implements Supplier<TestGroupBuilder> {
+public class ExampleAccountsTestApp implements TestGroupBuilderProvider {
     private static final Logger log = LogManager.getLogger();
 
     public static TestGroupBuilder create(String appUrl, boolean barrier) {
@@ -38,15 +38,15 @@ public class ExampleAccountsTestApp implements Supplier<TestGroupBuilder> {
     }
 
     @Override
-    public TestGroupBuilder get() {
-        var url = System.getenv().getOrDefault("EXAMPLE_ACCOUNTS_APP_URL", "http://localhost:8083");
+    public TestGroupBuilder provide() {
+        var url = System.getenv().getOrDefault("BOMBER_EXAMPLE_ACCOUNTS_APP_URL", "http://localhost:8083");
         var useBarrier = System.getenv().getOrDefault("EXAMPLE_USE_BARRIER", "false");
 
         return create(url, Boolean.parseBoolean(useBarrier));
     }
 
     public static void main(String... args) {
-        var builder = new ExampleAccountsTestApp().get();
+        var builder = new ExampleAccountsTestApp().provide();
         new BomberBuilder()
                 // log all times to console via log4j and HdrHistogram
                 // .sink(new Log4jSink())

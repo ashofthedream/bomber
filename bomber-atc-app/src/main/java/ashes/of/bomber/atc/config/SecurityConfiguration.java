@@ -9,11 +9,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.security.authentication.UserDetailsRepositoryReactiveAuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
@@ -24,7 +24,6 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.userdetails.MapReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.ReactiveUserDetailsService;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -42,6 +41,7 @@ import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 
 
+@Configuration
 @EnableWebFluxSecurity
 public class SecurityConfiguration {
     private static final Logger log = LogManager.getLogger();
@@ -50,10 +50,9 @@ public class SecurityConfiguration {
 
     @Bean
     public AuthenticationWebFilter authenticationWebFilter(ReactiveUserDetailsService userDetailsService) {
-        UserDetailsRepositoryReactiveAuthenticationManager manager
-                = new UserDetailsRepositoryReactiveAuthenticationManager(userDetailsService);
+        var manager = new UserDetailsRepositoryReactiveAuthenticationManager(userDetailsService);
 
-        AuthenticationWebFilter filter = new AuthenticationWebFilter(manager);
+        var filter = new AuthenticationWebFilter(manager);
         filter.setServerAuthenticationConverter(this::authConverter);
         filter.setAuthenticationFailureHandler(this::onAuthenticationFailure);
         filter.setAuthenticationSuccessHandler(this::onAuthenticationSuccess);
@@ -72,7 +71,7 @@ public class SecurityConfiguration {
                 .map(DataBuffer::asInputStream)
                 .map(is -> {
                     try {
-                        LoginRequest req = objectMapper.readValue(is, LoginRequest.class);
+                        var req = objectMapper.readValue(is, LoginRequest.class);
 
                         return new UsernamePasswordAuthenticationToken(req.getUsername(), req.getPassword());
                     } catch (IOException e) {
@@ -83,8 +82,8 @@ public class SecurityConfiguration {
 
 
     private Mono<Void> onAuthenticationSuccess(WebFilterExchange exchange, Authentication authentication) {
-        User principal = (User) authentication.getPrincipal();
-        UserDto dto = new UserDto(principal.getUsername());
+        var principal = (User) authentication.getPrincipal();
+        var dto = new UserDto(principal.getUsername());
         return sendResponse(exchange, ResponseEntities.ok(dto));
     }
 
@@ -94,14 +93,14 @@ public class SecurityConfiguration {
 
 
     private Mono<Void> sendResponse(WebFilterExchange exchange, ResponseEntity<?> message) {
-        ServerHttpResponse response = exchange.getExchange().getResponse();
+        var response = exchange.getExchange().getResponse();
 
         try {
             byte[] json = objectMapper.writeValueAsBytes(message.getBody());
             DataBuffer wrap = response.bufferFactory()
                     .wrap(json);
 
-            Mono<DataBuffer> body = Mono.just(wrap);
+            var body = Mono.just(wrap);
 
             response.getHeaders().add("Content-Type", "application/json");
             return response.writeWith(body);
@@ -124,7 +123,7 @@ public class SecurityConfiguration {
 
     @Bean
     public MapReactiveUserDetailsService userDetailsService(PasswordEncoder passwordEncoder, SecurityProperties properties) {
-        UserDetails user = User
+        var user = User
                 .withUsername(properties.getUsername())
                 .password(passwordEncoder.encode(properties.getPassword()))
                 .roles("ADMIN")
@@ -141,29 +140,20 @@ public class SecurityConfiguration {
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http, AuthenticationWebFilter authFilter) {
         return http
-                .csrf().disable()
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
 
-                .authorizeExchange()
-                .pathMatchers("/atc/login").permitAll()
-                .pathMatchers("/atc/sink").permitAll()
-                .pathMatchers("/atc/socket").permitAll()
-                .anyExchange().authenticated()
+                .authorizeExchange(customizer -> customizer
+                        .pathMatchers("/atc/login").permitAll()
+                        .pathMatchers("/atc/sink").permitAll()
+                        .pathMatchers("/atc/socket").permitAll()
+                        .anyExchange().authenticated())
 
-                .and()
-
-                .exceptionHandling()
-                    .authenticationEntryPoint(this::authenticationEntryPoint)
-
-                .and()
-                .httpBasic().disable()
-                .formLogin().disable()
-
+                .exceptionHandling(customizer -> customizer.authenticationEntryPoint(this::authenticationEntryPoint))
+                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
                 .addFilterAt(authFilter, SecurityWebFiltersOrder.AUTHENTICATION)
-                .logout()
-                .logoutUrl("/atc/logout")
-                .logoutSuccessHandler(this::onLogoutSuccess)
-
-                .and()
+                .logout(customizer -> customizer.logoutUrl("/atc/logout")
+                        .logoutSuccessHandler(this::onLogoutSuccess))
                 .build();
     }
 }

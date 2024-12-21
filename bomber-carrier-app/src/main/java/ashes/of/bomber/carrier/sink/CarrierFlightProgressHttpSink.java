@@ -72,7 +72,6 @@ public class CarrierFlightProgressHttpSink implements Sink {
                 .setCarrierId(registration.getServiceInstance().getId())
                 .setTimestamp(event.timestamp().toEpochMilli())
                 .setFlightId(event.flightId())
-                .setTestApp(event.testApp())
                 .setTestSuite(event.testSuite()));
     }
 
@@ -88,10 +87,10 @@ public class CarrierFlightProgressHttpSink implements Sink {
                     .setTimestamp(Instant.now().toEpochMilli())
                     .setCarrierId(registration.getServiceInstance().getId())
                     .setFlightId(event.flightId())
-                    .setTestApp(event.test().testApp())
-                    .setTestSuite(event.test().testSuite())
-                    .setTestCase(event.test().testCase())
-                    .setSnapshot(state));
+                    .setTestSuite(event.testSuite())
+                    .setTestCase(event.testCase())
+                    .setSnapshot(state)
+            );
         }
     }
 
@@ -103,9 +102,9 @@ public class CarrierFlightProgressHttpSink implements Sink {
                 .setCarrierId(registration.getServiceInstance().getId())
                 .setTimestamp(event.timestamp().toEpochMilli())
                 .setFlightId(event.flightId())
-                .setTestApp(event.test().testApp())
-                .setTestSuite(event.test().testSuite())
-                .setTestCase(event.test().testCase()) );
+                .setTestSuite(event.testSuite())
+                .setTestCase(event.testCase())
+        );
     }
 
     @Override
@@ -116,9 +115,9 @@ public class CarrierFlightProgressHttpSink implements Sink {
                 .setCarrierId(registration.getServiceInstance().getId())
                 .setTimestamp(event.timestamp().toEpochMilli())
                 .setFlightId(event.flightId())
-                .setTestApp(event.test().testApp())
-                .setTestSuite(event.test().testSuite())
-                .setTestCase(event.test().testCase()) );
+                .setTestSuite(event.testSuite())
+                .setTestCase(event.testCase())
+        );
     }
 
     @Override
@@ -129,7 +128,6 @@ public class CarrierFlightProgressHttpSink implements Sink {
                 .setCarrierId(registration.getServiceInstance().getId())
                 .setTimestamp(event.timestamp().toEpochMilli())
                 .setFlightId(event.flightId())
-                .setTestApp(event.testApp())
                 .setTestSuite(event.testSuite())
         );
     }

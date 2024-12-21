@@ -8,4 +8,4 @@ spring:
 
 example:
   accounts:
-    url: ${EXAMPLE_ACCOUNTS_APP_URL:http://localhost:8083}
+    url: ${BOMBER_EXAMPLE_ACCOUNTS_APP_URL:http://localhost:8083}

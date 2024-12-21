@@ -38,8 +38,8 @@ public class ExampleUsersTestApp {
 
 
     public static void main(String... args) {
-        var url = System.getenv().getOrDefault("EXAMPLE_USERS_APP_URL", "http://localhost:8082");
-        var useBarrier = System.getenv().getOrDefault("EXAMPLE_USE_BARRIER", "false");
+        var url = System.getenv().getOrDefault("BOMBER_EXAMPLE_USERS_APP_URL", "http://localhost:8082");
+        var useBarrier = System.getenv().getOrDefault("BOMBER_EXAMPLE_USE_BARRIER", "false");
 
         new BomberBuilder()
                 // log all times to console via log4j and HdrHistogram

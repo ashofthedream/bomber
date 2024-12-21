@@ -12,6 +12,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -24,12 +25,19 @@ public class UserService {
 
     private final AccountClient accountClient;
 
-
     public UserService(AccountClient accountClient) {
         this.accountClient = accountClient;
     }
 
     public Mono<User> createUser(String username) {
+        usersById.values()
+                .stream()
+                .filter(user -> Objects.equals(user.getUsername(), username))
+                .findFirst()
+                .ifPresent(user -> {
+                    throw new RuntimeException("User with given username: %s is already exists");
+                });
+
         var user = new User()
                 .setId(userIdSeq.incrementAndGet())
                 .setUsername(username);

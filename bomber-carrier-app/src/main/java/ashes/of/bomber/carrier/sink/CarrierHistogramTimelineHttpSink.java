@@ -99,7 +99,7 @@ public class CarrierHistogramTimelineHttpSink implements Sink {
     @Override
     public void afterTestCase(TestCaseFinishedEvent event) {
         sink.afterTestCase(event);
-        sendHistogramByTest(event.flightId(), event.test());
+        sendHistogramByTest(event.flightId(), new Test(event.testSuite(), event.testCase()));
     }
 
     @Override

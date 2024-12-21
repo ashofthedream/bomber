@@ -2,7 +2,6 @@ package ashes.of.bomber.atc.controllers;
 
 import ashes.of.bomber.atc.dto.flights.FlightDto;
 import ashes.of.bomber.carrier.dto.requests.FlightStartedResponse;
-import ashes.of.bomber.carrier.mappers.TestFlightMapper;
 import ashes.of.bomber.atc.models.Flight;
 import ashes.of.bomber.atc.services.CarrierService;
 import ashes.of.bomber.atc.services.FlightService;
@@ -17,7 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping
@@ -56,9 +54,9 @@ public class FlightController {
     public Mono<FlightStartedResponse> start(@RequestBody StartFlightRequest request) {
         log.debug("start all flights on all active carriers");
 
-        var flight = flightService.startFlight(TestFlightMapper.toPlan(request.getFlight(), flightService.getNextFlightId()));
+        var flight = flightService.startFlight(request.plan());
         return carrierService.getCarriers()
-                .filter(carrier -> request.getCarriers().isEmpty() || request.getCarriers().contains(carrier.getId()))
+                .filter(carrier -> request.carriers().isEmpty() || request.carriers().contains(carrier.getId()))
                 .flatMap(carrier -> carrierService.start(carrier, flight))
                 .collectList()
                 .map(flights -> {
@@ -82,9 +80,9 @@ public class FlightController {
 
     private FlightDto toDto(Flight flight) {
         return new FlightDto()
-                .setPlan(TestFlightMapper.toDto(flight.getPlan()))
+                .setPlan(flight.getPlan())
                 .setEvents(flight.getEvents())
-                .setProgress(flight.getProgress())
-                .setHistogram(flight.getHistogram());
+                .setProgress(flight.getProgressByCarrier())
+                .setHistogram(flight.getHistogramByCarrier());
     }
 }

@@ -24,14 +24,20 @@ public class Flight {
     private final AtomicLong carriersStarted = new AtomicLong();
     private final AtomicLong carriersFinished = new AtomicLong();
 
+    private final long id;
     private final TestFlightPlan plan;
     private final Queue<SinkEvent> events = new PriorityQueue<>(Comparator.comparingLong(SinkEvent::getTimestamp));
 
-    private final Map<String, FlightProgress> progress = new ConcurrentHashMap<>();
-    private final Map<String, NavigableMap<Long, HistogramPointDto>> histogram = new ConcurrentHashMap<>();
+    private final Map<String, FlightProgress> progressByCarrier = new ConcurrentHashMap<>();
+    private final Map<String, NavigableMap<Long, HistogramPointDto>> histogramByCarrier = new ConcurrentHashMap<>();
 
-    public Flight(TestFlightPlan plan) {
+    public Flight(long id, TestFlightPlan plan) {
+        this.id = id;
         this.plan = plan;
+    }
+
+    public long getId() {
+        return id;
     }
 
     public TestFlightPlan getPlan() {
@@ -58,12 +64,12 @@ public class Flight {
         return List.copyOf(events);
     }
 
-    public Map<String, FlightProgress> getProgress() {
-        return progress;
+    public Map<String, FlightProgress> getProgressByCarrier() {
+        return progressByCarrier;
     }
 
-    public Map<String, NavigableMap<Long, HistogramPointDto>> getHistogram() {
-        return histogram;
+    public Map<String, NavigableMap<Long, HistogramPointDto>> getHistogramByCarrier() {
+        return histogramByCarrier;
     }
 
     public Flight setCarriersCount(int carriersCount) {
@@ -77,12 +83,12 @@ public class Flight {
     }
 
     public void addProgress(String carrierId, FlightProgress progress) {
-        this.progress.put(carrierId, progress);
+        this.progressByCarrier.put(carrierId, progress);
     }
 
     public void addHistogramPoints(String carrierId, List<HistogramPointDto> histograms) {
-        var byCarrier = histogram.computeIfAbsent(carrierId, ts -> new ConcurrentSkipListMap<>());
+        var timeline = histogramByCarrier.computeIfAbsent(carrierId, k -> new ConcurrentSkipListMap<>());
         histograms
-                .forEach(point -> byCarrier.put(point.getTimestamp(), point));
+                .forEach(point -> timeline.put(point.getTimestamp(), point));
     }
 }

@@ -41,7 +41,7 @@ public class BomberBuilder {
     }
 
     public Bomber build() {
-        Preconditions.checkArgument(!groups.isEmpty(), "No applications found");
+        Preconditions.checkArgument(!groups.isEmpty(), "No groups found");
 
         var g = groups.stream()
                 .map(TestGroupBuilder::build)

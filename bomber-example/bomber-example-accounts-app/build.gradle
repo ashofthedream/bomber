@@ -3,7 +3,7 @@ version = '1.0.0-SNAPSHOT'
 
 buildscript {
     dependencies {
-        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.3.4"
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.4.1"
     }
 }
 

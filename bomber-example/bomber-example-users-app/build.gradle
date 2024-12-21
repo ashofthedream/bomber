@@ -3,7 +3,7 @@ version = '1.0.0-SNAPSHOT'
 
 buildscript {
     dependencies {
-        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.3.4"
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.4.1"
     }
 }
 
@@ -31,7 +31,6 @@ configurations {
 dependencies {
     implementation project(':bomber-example:bomber-example-common')
     implementation project(':bomber-example:bomber-example-accounts-client')
-    implementation project(':bomber-example:bomber-example-users-client')
 
     implementation 'org.ajbrown:name-machine:1.0.0'
 
