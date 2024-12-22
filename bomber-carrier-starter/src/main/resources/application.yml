@@ -1,0 +1,7 @@
+server:
+  port: 9000
+
+spring:
+  cloud:
+    zookeeper:
+      connect-string: ${BOMBER_ZOOKEEPER_URL:localhost:2181}

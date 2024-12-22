@@ -35,7 +35,6 @@ public class InfluxDbSink implements Sink {
 
         db.write(Point.measurement(callCollectionName)
                 .time(it.timestamp().toEpochMilli(), TimeUnit.MILLISECONDS)
-                .tag("testApp",         it.test().testApp())
                 .tag("testSuite",       it.test().testSuite())
                 .tag("testCase",        it.test().testCase())
                 .tag("thread",          it.thread())
@@ -54,9 +53,8 @@ public class InfluxDbSink implements Sink {
 
         db.write(Point.measurement(testCollectionName)
                 .time(event.timestamp().toEpochMilli(), TimeUnit.MILLISECONDS)
-                .tag("testApp",         event.test().testApp())
-                .tag("testSuite",       event.test().testSuite())
-                .tag("testCase",        event.test().testCase())
+                .tag("testSuite",       event.testSuite())
+                .tag("testCase",        event.testCase())
                 .tag("thread",          event.worker())
                 .tag("error",           error)
                 .addField("iteration",  event.number())

@@ -1,6 +1,0 @@
-spring:
-  application:
-    name: bomber-carrier
-  cloud:
-    zookeeper:
-      connect-string: ${ZOOKEEPER_URL:localhost:2181}
