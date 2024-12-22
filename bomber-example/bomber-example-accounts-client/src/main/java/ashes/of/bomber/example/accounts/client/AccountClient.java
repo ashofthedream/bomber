@@ -8,6 +8,8 @@ import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 public class AccountClient {
 
     private final WebClient webClient;
@@ -29,10 +31,11 @@ public class AccountClient {
 //                .map(CreateAccountsResponse::getAccounts);
     }
 
-    public Mono<GetAccountsResponse> getAccountsByUser(long userId) {
+    public Mono<List<Account>> getAccountsByUser(long userId) {
         return webClient.get()
                 .uri("/accounts/user/{userId}", userId)
-                .exchangeToMono(response -> response.bodyToMono(GetAccountsResponse.class));
+                .exchangeToMono(response -> response.bodyToMono(GetAccountsResponse.class))
+                .map(GetAccountsResponse::accounts);
     }
 
     public Mono<Account> getAccount(long accountId) {
@@ -41,9 +44,10 @@ public class AccountClient {
                 .exchangeToMono(response -> response.bodyToMono(Account.class));
     }
 
-    public Mono<GetAccountsResponse> getAccounts() {
+    public Mono<List<Account>> getAllAccounts() {
         return webClient.get()
                 .uri("/accounts")
-                .exchangeToMono(response -> response.bodyToMono(GetAccountsResponse.class));
+                .exchangeToMono(response -> response.bodyToMono(GetAccountsResponse.class))
+                .map(GetAccountsResponse::accounts);
     }
 }

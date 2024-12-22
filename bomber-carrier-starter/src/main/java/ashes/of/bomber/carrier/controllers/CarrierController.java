@@ -52,7 +52,14 @@ public class CarrierController {
     @PostMapping("/carrier/flight/start")
     public FlightStartedResponse start(@RequestBody CarrierStartFlightRequest request) {
         log.info("start flight by request: {}", request);
-        bomber.startAsync(request.plan());
+
+        // todo this is ok, but more it should be more clear
+        if (request.plan().testSuites() == null) {
+            bomber.startAsync();
+        }
+        else {
+            bomber.startAsync(request.plan());
+        }
         return new FlightStartedResponse(request.plan().flightId());
     }
 

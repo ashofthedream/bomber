@@ -59,12 +59,9 @@ public class UserService {
 
     public Mono<UserWithAccounts> getUserWithAccounts(long userId) {
         return getUser(userId)
-                .flatMap(user -> {
-                    return accountClient.getAccountsByUser(userId)
-                            .map(GetAccountsResponse::accounts)
-                            .map(accounts -> new UserWithAccounts(user, accounts));
-
-                });
+                .flatMap(user -> accountClient.getAccountsByUser(userId)
+                        .map(accounts -> new UserWithAccounts(user, accounts))
+                );
     }
 
     public Flux<User> getAllUsers() {

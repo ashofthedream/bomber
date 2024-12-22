@@ -28,10 +28,10 @@ public class CarrierController {
 
 
     /**
-     * @return all active carriers with all application
+     * @return all active carriers
      */
     @GetMapping("/atc/carriers/active")
-    public Mono<List<CarrierDto>> getActive() {
+    public Mono<List<CarrierDto>> getActiveCarriers() {
         log.debug("get active carriers");
 
         return carrierService.getCarriers()
@@ -40,9 +40,9 @@ public class CarrierController {
     }
 
 
-    @PostMapping("/atc/carriers/applications/stop")
-    public ResponseEntity<?> stopAllApplications() {
-        log.debug("stop all applications on all active carriers");
+    @PostMapping("/atc/carriers/stop")
+    public ResponseEntity<?> stopAllCarriers() {
+        log.debug("stop flights on all active carriers");
 
         carrierService.getCarriers()
                 .subscribe(carrierService::stop);

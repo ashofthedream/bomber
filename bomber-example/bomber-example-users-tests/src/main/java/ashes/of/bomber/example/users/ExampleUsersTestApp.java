@@ -33,7 +33,8 @@ public class ExampleUsersTestApp {
     public static TestGroupBuilder create(String appUrl, boolean barrier) {
         return TestGroupBuilder.create(ExampleUsersTestApp.class)
                 .config(config -> config.barrier(barrier ? new ZookeeperBarrierBuilder() : BarrierBuilder::noBarrier))
-                .provide(UsersClient.class, () -> new UsersClient(appUrl));
+//                .provide(UsersClient.class, () -> new UsersClient(appUrl))
+                ;
     }
 
 

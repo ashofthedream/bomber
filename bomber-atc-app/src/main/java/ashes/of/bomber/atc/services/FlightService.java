@@ -50,18 +50,15 @@ public class FlightService {
             log.warn("Already has active flight and it's not over, but today I don't cate about it");
         }
 
-        long flightId = Optional.ofNullable(plan.flightId())
-                .orElseGet(flightIdSeq::incrementAndGet);
-
-        var flight = new Flight(flightId, plan);
+        var flight = new Flight(plan);
         active = flight;
-        flights.put(flightId, flight);
+        flights.put(flight.getPlan().flightId(), flight);
         webSocketService.send(new FlightStartedWebSocketEvent(flight.getPlan()));
         return flight;
     }
 
     public void handle(SinkEvent event) {
-        var flight = flights.computeIfAbsent(event.getFlightId(), flightId -> new Flight(flightIdSeq.incrementAndGet(), new TestFlightPlan(flightId, List.of())));
+        var flight = flights.computeIfAbsent(event.getFlightId(), flightId -> new Flight(new TestFlightPlan(flightId, List.of())));
         flight.add(event);
 
         switch (event.getType()) {

@@ -19,25 +19,20 @@ import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_PROGRES
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_FLIGHT_FINISH;
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_FLIGHT_START;
 
+
 public class Flight {
     private volatile int carriersCount;
     private final AtomicLong carriersStarted = new AtomicLong();
     private final AtomicLong carriersFinished = new AtomicLong();
 
-    private final long id;
     private final TestFlightPlan plan;
     private final Queue<SinkEvent> events = new PriorityQueue<>(Comparator.comparingLong(SinkEvent::getTimestamp));
 
     private final Map<String, FlightProgress> progressByCarrier = new ConcurrentHashMap<>();
     private final Map<String, NavigableMap<Long, HistogramPointDto>> histogramByCarrier = new ConcurrentHashMap<>();
 
-    public Flight(long id, TestFlightPlan plan) {
-        this.id = id;
+    public Flight(TestFlightPlan plan) {
         this.plan = plan;
-    }
-
-    public long getId() {
-        return id;
     }
 
     public TestFlightPlan getPlan() {

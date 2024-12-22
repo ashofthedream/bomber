@@ -130,7 +130,7 @@ public class TestGroupBuilder {
                     throw new Exception("constructor not found");
 
                 Object testSuite = selected
-                        .newInstance(context.getArgs());
+                        .newInstance(context.args());
 
                 return cls.cast(testSuite);
             } catch (Exception e) {
@@ -146,9 +146,9 @@ public class TestGroupBuilder {
             return false;
         }
 
-        Class<?>[] params = constructor.getParameterTypes();
+        var params = constructor.getParameterTypes();
         log.debug("check constructor: {}, params: {}", constructor, params);
-        for (Class<?> param : params) {
+        for (var param : params) {
             Supplier<?> arg = context.getByType(param);
             if (arg == null) {
                 log.debug("argument for param: {} not found, skip", param);

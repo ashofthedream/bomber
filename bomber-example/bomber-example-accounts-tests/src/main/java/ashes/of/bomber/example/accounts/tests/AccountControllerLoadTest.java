@@ -97,7 +97,7 @@ public class AccountControllerLoadTest {
     private static void getAccounts(Context context, Tools tools) {
         var stopwatch = tools.stopwatch();
         context.accountClient()
-                .getAccounts()
+                .getAllAccounts()
                 .subscribe(account -> stopwatch.success(), stopwatch::fail);
     }
 }

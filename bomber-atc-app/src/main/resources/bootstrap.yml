@@ -3,4 +3,4 @@ spring:
     name: bomber-atc
   cloud:
     zookeeper:
-      connect-string: ${ZOOKEEPER_URL:localhost:2181}
+      connect-string: ${BOMBER_ZOOKEEPER_URL:localhost:2181}

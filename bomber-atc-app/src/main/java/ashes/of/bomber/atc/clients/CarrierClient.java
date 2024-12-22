@@ -4,7 +4,6 @@ import ashes.of.bomber.atc.models.Carrier;
 import ashes.of.bomber.atc.models.Flight;
 import ashes.of.bomber.carrier.dto.carrier.CarrierDto;
 import ashes.of.bomber.carrier.dto.requests.FlightStartedResponse;
-import ashes.of.bomber.carrier.dto.requests.StartFlightRequest;
 import ashes.of.bomber.carrier.dto.requests.carrier.CarrierGetStatusResponse;
 import ashes.of.bomber.carrier.dto.requests.carrier.CarrierStartFlightRequest;
 import org.apache.logging.log4j.LogManager;

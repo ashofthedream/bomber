@@ -15,8 +15,10 @@ import org.apache.logging.log4j.Logger;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.lang.reflect.Parameter;
 import java.util.function.Supplier;
 
 
@@ -33,7 +35,7 @@ public class TestSuiteProcessor<T> {
         log.debug("Start process test suite: {}", cls);
         builder.config(config -> config.process(cls));
 
-        LoadTestSuite suite = cls.getAnnotation(LoadTestSuite.class);
+        var suite = cls.getAnnotation(LoadTestSuite.class);
         if (suite != null) {
             builder.name(!Strings.isNullOrEmpty(suite.name()) ? suite.name() : cls.getSimpleName());
 
@@ -49,38 +51,38 @@ public class TestSuiteProcessor<T> {
         }
 
 
-        for (Method method : cls.getDeclaredMethods()) {
+        for (var method : cls.getDeclaredMethods()) {
             int modifiers = method.getModifiers();
             if (Modifier.isStatic(modifiers) || !Modifier.isPublic(modifiers))
                 continue;
 
             log.trace("process suite: {} method: {}", cls, method.getName());
             try {
-                BeforeTestSuite beforeSuite = method.getAnnotation(BeforeTestSuite.class);
+                var beforeSuite = method.getAnnotation(BeforeTestSuite.class);
                 if (beforeSuite != null)
                     buildBeforeSuite(method, beforeSuite);
 
-                BeforeTestCase beforeCase = method.getAnnotation(BeforeTestCase.class);
+                var beforeCase = method.getAnnotation(BeforeTestCase.class);
                 if (beforeCase != null)
                     buildBeforeCase(method, beforeCase);
 
-                BeforeEach beforeEach = method.getAnnotation(BeforeEach.class);
+                var beforeEach = method.getAnnotation(BeforeEach.class);
                 if (beforeEach != null)
                     buildBeforeEach(method, beforeEach);
 
-                LoadTestCase testCase = method.getAnnotation(LoadTestCase.class);
+                var testCase = method.getAnnotation(LoadTestCase.class);
                 if (testCase != null)
                     buildTestCase(method, testCase);
 
-                AfterEach afterEach = method.getAnnotation(AfterEach.class);
+                var afterEach = method.getAnnotation(AfterEach.class);
                 if (afterEach != null)
                     buildAfterEach(method, afterEach);
 
-                AfterTestCase afterCase = method.getAnnotation(AfterTestCase.class);
+                var afterCase = method.getAnnotation(AfterTestCase.class);
                 if (afterCase != null)
                     buildAfterCase(method, afterCase);
 
-                AfterTestSuite afterSuite = method.getAnnotation(AfterTestSuite.class);
+                var afterSuite = method.getAnnotation(AfterTestSuite.class);
                 if (afterSuite != null)
                     buildAfterSuite(method, afterSuite);
 
@@ -89,6 +91,23 @@ public class TestSuiteProcessor<T> {
 //                throw new RuntimeException(e);
             }
         }
+
+//        boolean consf = false;
+//        for (var constructor : cls.getConstructors()) {
+//            int modifiers = constructor.getModifiers();
+//            if (!Modifier.isPublic(modifiers))
+//                continue;
+//
+//            Parameter[] p = constructor.getParameters();
+//            if (p.length > 0) {
+//                throw new RuntimeException("ANUS");
+//            }
+//        }
+//
+//
+//        if (consf) {
+//            throw new RuntimeException("No constructor found");
+//        }
 
         return builder;
     }

@@ -9,26 +9,7 @@ import java.util.function.Supplier;
 
 public class ProviderBuilder {
 
-    public static class Context {
-        private final Map<Class<?>, Supplier<?>> scope;
-        private final Class<?>[] types;
-        private final Object[] args;
-
-        public Context(Map<Class<?>, Supplier<?>> scope, Class<?>[] types, Object[] args) {
-            this.scope = scope;
-            this.types = types;
-            this.args = args;
-        }
-
-        public Class<?>[] getTypes() {
-            return types;
-        }
-
-        public Object[] getArgs() {
-            return args;
-        }
-
-
+    public record Context(Map<Class<?>, Supplier<?>> scope, Class<?>[] types, Object[] args) {
         public Supplier<?> getByType(Class<?> cls) {
             return scope.get(cls);
         }
@@ -52,10 +33,10 @@ public class ProviderBuilder {
             provider.scope.forEach(scope::putIfAbsent);
         });
 
-        Class<?>[] types = new Class[scope.size()];
-        Object[] args = new Object[scope.size()];
+        var types = new Class[scope.size()];
+        var args = new Object[scope.size()];
 
-        AtomicInteger seq = new AtomicInteger();
+        var seq = new AtomicInteger();
         scope.forEach((type, supplier) -> {
             int i = seq.getAndIncrement();
             types[i] = type;
