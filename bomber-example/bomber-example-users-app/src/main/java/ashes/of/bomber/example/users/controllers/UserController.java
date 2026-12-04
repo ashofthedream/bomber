@@ -1,5 +1,6 @@
 package ashes.of.bomber.example.users.controllers;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.example.dto.CreateUserRequest;
 import ashes.of.bomber.example.dto.CreateUserResponse;
 import ashes.of.bomber.example.dto.GetUsersResponse;
@@ -20,7 +21,7 @@ import static ashes.of.bomber.example.utils.SleepUtils.sleepQuietlyAround;
 
 @RestController
 public class UserController {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final UserService userService;
 

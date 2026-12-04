@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.config;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.config.properties.SecurityProperties;
 import ashes.of.bomber.atc.dto.ResponseEntities;
 import ashes.of.bomber.atc.dto.UserDto;
@@ -36,6 +37,7 @@ import reactor.core.publisher.Mono;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 
 import static org.springframework.http.HttpStatus.OK;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
@@ -44,7 +46,7 @@ import static org.springframework.http.HttpStatus.UNAUTHORIZED;
 @Configuration
 @EnableWebFluxSecurity
 public class SecurityConfiguration {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -87,7 +89,11 @@ public class SecurityConfiguration {
         return sendResponse(exchange, ResponseEntities.ok(dto));
     }
 
+    // WRONG CREDS MUST BE 401 HERE (the SPA treats HTTP 200 from /atc/login as success
+    // even when authentication failed -> "logged in" UI with an unauthenticated session -> 401 on
+    // every /atc/* -> "does not log in at all"). Success path stays 200 (onAuthenticationSuccess).
     private Mono<Void> onAuthenticationFailure(WebFilterExchange exchange, AuthenticationException e) {
+        exchange.getExchange().getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
         return sendResponse(exchange, ResponseEntities.failed(e));
     }
 
@@ -123,13 +129,16 @@ public class SecurityConfiguration {
 
     @Bean
     public MapReactiveUserDetailsService userDetailsService(PasswordEncoder passwordEncoder, SecurityProperties properties) {
-        var user = User
-                .withUsername(properties.getUsername())
-                .password(passwordEncoder.encode(properties.getPassword()))
-                .roles("ADMIN")
-                .build();
+        var users = Arrays.stream(properties.getUsername().split(","))
+                .map(String::trim)
+                .filter(u -> !u.isEmpty())
+                .map(u -> User.withUsername(u)
+                        .password(passwordEncoder.encode(properties.getPassword()))
+                        .roles("ADMIN")
+                        .build())
+                .toList();
 
-        return new MapReactiveUserDetailsService(user);
+        return new MapReactiveUserDetailsService(users);
     }
 
     @Bean

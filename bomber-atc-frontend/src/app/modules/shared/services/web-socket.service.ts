@@ -20,12 +20,14 @@ import { TestFlightPlan } from '../../flight/models/test-flight-plan';
 })
 export class WebSocketService {
 
-  private socket = webSocket('ws://localhost:4200/atc/socket');
+  // same-origin relative URL: resolves to ws(s)://<host>/atc/socket (nginx proxies to atc:8088,
+    // 'ws://localhost:4200/atc/socket' only exists under `ng serve` and is dead in the container build)
+    private socket = webSocket<FlightEvents>('/atc/socket');
 
   carriers(): Observable<Carrier[]> {
     return this.socket
         .pipe(
-            filter((event: FlightEvents) => event.type === FlightEventType.ACTIVE_CARRIERS),
+            filter((event: FlightEvents): event is ActiveCarriersEvent => event.type === FlightEventType.ACTIVE_CARRIERS),
             map((event: ActiveCarriersEvent) => event.carriers),
             shareReplay(1)
         );
@@ -34,7 +36,7 @@ export class WebSocketService {
   activeFlight(): Observable<TestFlightPlan> {
     return this.socket
         .pipe(
-            filter((event: FlightEvents) => event.type === FlightEventType.ACTIVE_FLIGHT_STARTED || event.type === FlightEventType.ACTIVE_FLIGHT_FINISHED),
+            filter((event: FlightEvents): event is ActiveFlightEvent => event.type === FlightEventType.ACTIVE_FLIGHT_STARTED || event.type === FlightEventType.ACTIVE_FLIGHT_FINISHED),
             map((event: ActiveFlightEvent) => event.plan),
             shareReplay(1)
         );
@@ -43,7 +45,7 @@ export class WebSocketService {
   activeFlightProgress(): Observable<FlightProgress> {
     return this.socket
         .pipe(
-            filter((event: FlightEvents) => event.type === FlightEventType.ACTIVE_FLIGHT_PROGRESS),
+            filter((event: FlightEvents): event is FlightProgressEvent => event.type === FlightEventType.ACTIVE_FLIGHT_PROGRESS),
             map((event: FlightProgressEvent) => event.progress),
             shareReplay(1)
         );
@@ -53,7 +55,7 @@ export class WebSocketService {
   activeFlightLog(): Observable<SinkEvent> {
     return this.socket
         .pipe(
-            filter((event: FlightEvents) => event.type === FlightEventType.ACTIVE_FLIGHT_LOG),
+            filter((event: FlightEvents): event is FlightLogEvent => event.type === FlightEventType.ACTIVE_FLIGHT_LOG),
             map((event: FlightLogEvent) => event.event),
             shareReplay(1)
         );
@@ -62,7 +64,7 @@ export class WebSocketService {
   activeFlightHistogram(): Observable<HistogramPoint[]> {
     return this.socket
         .pipe(
-            filter((event: FlightEvents) => event.type === FlightEventType.ACTIVE_FLIGHT_HISTOGRAM),
+            filter((event: FlightEvents): event is FlightHistogramEvent => event.type === FlightEventType.ACTIVE_FLIGHT_HISTOGRAM),
             map((event: FlightHistogramEvent) => event.points),
             shareReplay(1)
         );

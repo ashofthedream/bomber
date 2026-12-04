@@ -1,4 +1,4 @@
-FROM adoptopenjdk/openjdk16
+FROM eclipse-temurin:21-jre
 
 ADD build/libs/bomber-example-users-app.jar /bomber-example-users-app.jar
 

@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.clients;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.models.Carrier;
 import ashes.of.bomber.atc.models.Flight;
 import ashes.of.bomber.carrier.dto.carrier.CarrierDto;
@@ -18,7 +19,7 @@ import java.net.URI;
 
 @Component
 public class CarrierClient {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final WebClient webClient = WebClient.builder()
             .build();

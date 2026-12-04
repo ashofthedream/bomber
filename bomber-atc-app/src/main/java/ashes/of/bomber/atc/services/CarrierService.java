@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.services;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.clients.CarrierClient;
 import ashes.of.bomber.atc.models.Carrier;
 import ashes.of.bomber.atc.models.Flight;
@@ -22,7 +23,7 @@ import java.util.Set;
 
 @Service
 public class CarrierService {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final CarrierClient client;
     private final ReactiveDiscoveryClient discoveryClient;

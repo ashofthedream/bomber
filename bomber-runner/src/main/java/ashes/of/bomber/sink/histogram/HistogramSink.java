@@ -4,7 +4,7 @@ import ashes.of.bomber.core.Test;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
 import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.sink.Sink;
-import ashes.of.bomber.tools.Record;
+import ashes.of.bomber.tools.IterationResult;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,7 +26,7 @@ public class HistogramSink implements Sink {
         this(new HistogramPrintStreamPrinter());
     }
 
-    public void timeRecorded(Record record) {
+    public void timeRecorded(IterationResult record) {
         measurements
                 .computeIfAbsent(record.iteration().test(), Measurements::new)
                 .add(record);

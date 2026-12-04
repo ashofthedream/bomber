@@ -14,6 +14,7 @@ public class BomberBuilder {
     private final List<Watcher> watchers = new CopyOnWriteArrayList<>();
     private final List<TestGroupBuilder> groups = new CopyOnWriteArrayList<>();
 
+    private ProviderBuilder provider = new ProviderBuilder();
 
     public BomberBuilder sink(Sink sink) {
         this.sinks.add(sink);
@@ -40,10 +41,16 @@ public class BomberBuilder {
         return this;
     }
 
+    public BomberBuilder provider(ProviderBuilder provider) {
+        this.provider = provider;
+        return this;
+    }
+
     public Bomber build() {
         Preconditions.checkArgument(!groups.isEmpty(), "No groups found");
 
         var g = groups.stream()
+                .peek(b -> b.provide(pr -> pr.addAll(provider)))
                 .map(TestGroupBuilder::build)
                 .toList();
 

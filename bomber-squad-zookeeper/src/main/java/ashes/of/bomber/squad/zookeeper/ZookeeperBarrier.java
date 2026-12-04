@@ -1,5 +1,6 @@
 package ashes.of.bomber.squad.zookeeper;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.core.Test;
 import ashes.of.bomber.squad.Barrier;
 import org.apache.curator.framework.CuratorFramework;
@@ -14,7 +15,7 @@ import java.util.concurrent.TimeUnit;
 
 
 public class ZookeeperBarrier implements Barrier {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final Map<Test, DistributedDoubleBarrier> barriers = new ConcurrentHashMap<>();
 

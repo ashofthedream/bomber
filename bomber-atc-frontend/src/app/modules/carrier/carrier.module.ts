@@ -12,7 +12,7 @@ import { NzSpinModule } from 'ng-zorro-antd/spin';
 import { NzTableModule } from 'ng-zorro-antd/table';
 import { NzTreeModule } from 'ng-zorro-antd/tree';
 import { NzTreeViewModule } from 'ng-zorro-antd/tree-view';
-import { AppModule } from '../app/app.module';
+import { CoreModule } from '../core/core.module';
 import { CarrierRoutingModule } from './carrier-routing.module';
 import { ActiveCarriersListCardComponent } from './components/active-carriers-list-card/active-carriers-list-card.component';
 import { ActiveCarriersPageComponent } from './components/active-carriers-page/active-carriers-page.component';
@@ -44,8 +44,8 @@ registerLocaleData(en);
     NzSpinModule,
     NzTreeViewModule,
 
-    CarrierRoutingModule,
-    AppModule
+    CoreModule,
+    CarrierRoutingModule
   ],
   exports: [
     ActiveCarriersListCardComponent

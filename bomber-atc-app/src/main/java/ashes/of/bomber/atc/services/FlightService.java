@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.services;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.dto.events.FlightHistogramWebSocketEvent;
 import ashes.of.bomber.atc.dto.events.FlightLogWebSocketEvent;
 import ashes.of.bomber.atc.dto.events.FlightProgressWebSocketEvent;
@@ -25,7 +26,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class FlightService {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final AtomicLong flightIdSeq = new AtomicLong();
     private final Map<Long, Flight> flights = new ConcurrentSkipListMap<>();
@@ -44,16 +45,24 @@ public class FlightService {
     }
 
     // todo potential race condition
+    public Mono<Void> stopAll() {
+        active = null;
+        return Mono.empty();
+    }
+
     public Flight startFlight(TestFlightPlan plan) {
         var current = this.active;
         if (current != null && !current.isOver()) {
             log.warn("Already has active flight and it's not over, but today I don't cate about it");
         }
 
-        var flight = new Flight(plan);
+        var effectivePlan = plan.flightId() == null
+                ? new TestFlightPlan(flightIdSeq.incrementAndGet(), plan.testSuites())
+                : plan;
+        var flight = new Flight(effectivePlan);
         active = flight;
-        flights.put(flight.getPlan().flightId(), flight);
-        webSocketService.send(new FlightStartedWebSocketEvent(flight.getPlan()));
+        flights.put(effectivePlan.flightId(), flight);
+        webSocketService.send(new FlightStartedWebSocketEvent(effectivePlan));
         return flight;
     }
 

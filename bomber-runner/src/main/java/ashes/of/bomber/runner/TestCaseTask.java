@@ -1,5 +1,6 @@
 package ashes.of.bomber.runner;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.configuration.Configuration;
 import ashes.of.bomber.core.TestCase;
 import ashes.of.bomber.core.TestSuite;
@@ -20,7 +21,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BooleanSupplier;
 
 public class TestCaseTask implements Runnable {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final TestSuiteTask parent;
     private final ExecutorService executor;

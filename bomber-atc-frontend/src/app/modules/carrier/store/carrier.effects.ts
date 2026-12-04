@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { AuthService } from '../../auth/services/auth.service';
 import { WebSocketService } from '../../shared/services/web-socket.service';
@@ -19,21 +18,15 @@ export class CarrierEffects {
               private readonly store: Store<AtcState>) {
   }
 
-  @Effect()
-  public getActiveCarriersByWebSocket(): Observable<GetActiveCarriersSuccess> {
-    return this.webSocketService.carriers()
-        .pipe(
-            map(carriers => new GetActiveCarriersSuccess(carriers))
-        );
-  }
+  readonly getActiveCarriersByWebSocket$ = createEffect(() => this.webSocketService.carriers()
+      .pipe(
+          map(carriers => new GetActiveCarriersSuccess(carriers))
+      ));
 
-  @Effect()
-  public getActiveCarriers(): Observable<GetActiveCarriersSuccess> {
-    return this.actions
-        .pipe(
-            ofType(CarrierAction.GetActiveCarriers),
-            switchMap(() => this.carrierService.getActive()),
-            map(carriers => new GetActiveCarriersSuccess(carriers))
-        );
-  }
+  readonly getActiveCarriers$ = createEffect(() => this.actions
+      .pipe(
+          ofType(CarrierAction.GetActiveCarriers),
+          switchMap(() => this.carrierService.getActive()),
+          map(carriers => new GetActiveCarriersSuccess(carriers))
+      ));
 }

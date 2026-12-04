@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 
 
 public class TestSuiteProcessor<T> {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final TestSuiteBuilder<T> builder;
 

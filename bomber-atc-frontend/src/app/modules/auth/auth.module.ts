@@ -4,7 +4,7 @@ import en from '@angular/common/locales/en';
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { en_US, NZ_I18N } from 'ng-zorro-antd/i18n';
-import { NzNotificationModule } from 'ng-zorro-antd/notification';
+
 
 registerLocaleData(en);
 
@@ -13,7 +13,6 @@ registerLocaleData(en);
   declarations: [],
   imports: [
     BrowserModule,
-    NzNotificationModule,
     HttpClientModule,
   ],
   exports: [],

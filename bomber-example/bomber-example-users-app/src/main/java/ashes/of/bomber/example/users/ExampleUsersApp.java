@@ -14,7 +14,7 @@ public class ExampleUsersApp {
         return new AccountClient(url);
     }
 
-    public static void main(String... args) {
+    public static void main(String[] args) {
         SpringApplication.run(ExampleUsersApp.class, args);
     }
 }

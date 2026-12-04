@@ -1,5 +1,6 @@
 package ashes.of.bomber;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.configuration.Configuration;
 import ashes.of.bomber.core.TestGroup;
@@ -23,17 +24,21 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 public class Bomber {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     @Nullable
     private volatile TestFlightTask testFlightTask;
 
     private final ScheduledExecutorService watcherEx = Executors.newSingleThreadScheduledExecutor(BomberThreadFactory.WATCHER_FACTORY);
+
+    private static final Executor FLIGHT_EXECUTOR =
+            Executors.newFixedThreadPool(Math.max(2, Runtime.getRuntime().availableProcessors()), new BomberThreadFactory("flight"));
 
     private final EventMachine em = new EventMachine();
     private final List<Watcher> watchers;
@@ -114,11 +119,11 @@ public class Bomber {
 
 
     public CompletableFuture<Void> startAsync(TestFlightPlan plan) {
-        return CompletableFuture.runAsync(() -> start(plan));
+        return CompletableFuture.runAsync(() -> start(plan), FLIGHT_EXECUTOR);
     }
 
     public CompletableFuture<Void> startAsync() {
-        return CompletableFuture.runAsync(this::start);
+        return CompletableFuture.runAsync(this::start, FLIGHT_EXECUTOR);
     }
 
     public void stop() {

@@ -1,5 +1,6 @@
 package ashes.of.bomber.carrier.sink;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.Bomber;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
 import ashes.of.bomber.carrier.mappers.TestFlightMapper;
@@ -30,7 +31,7 @@ import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_SUITE_START;
 
 @Component
 public class CarrierFlightProgressHttpSink implements Sink {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final CarrierService carrierService;
     private final ServiceInstanceRegistration registration;

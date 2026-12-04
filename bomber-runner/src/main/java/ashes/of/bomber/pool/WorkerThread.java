@@ -1,5 +1,6 @@
 package ashes.of.bomber.pool;
 
+import java.lang.invoke.MethodHandles;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -8,7 +9,7 @@ import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class WorkerThread extends Thread implements Executor {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final SynchronousQueue<Runnable> queue = new SynchronousQueue<>() ;
     private final AtomicBoolean acquired = new AtomicBoolean();
@@ -20,16 +21,17 @@ public class WorkerThread extends Thread implements Executor {
 
     @Override
     public void run() {
-        while (true) {
+        while (!Thread.currentThread().isInterrupted()) {
             try {
                 var task = queue.take();
                 task.run();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return; // shutdown stop signal, not a failure
             } catch (Exception e) {
                 log.warn("task failed", e);
-            }
-
-            if (!acquired.compareAndSet(true, false)) {
-                log.error("Can't free worker thread: {}", getName());
+            } finally {
+                acquired.set(false);
             }
         }
     }

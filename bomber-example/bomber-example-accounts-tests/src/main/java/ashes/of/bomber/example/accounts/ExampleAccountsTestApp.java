@@ -1,5 +1,6 @@
 package ashes.of.bomber.example.accounts;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.builders.BarrierBuilder;
 import ashes.of.bomber.builders.BomberBuilder;
 import ashes.of.bomber.builders.TestGroupBuilder;
@@ -11,6 +12,8 @@ import ashes.of.bomber.example.utils.SleepUtils;
 import ashes.of.bomber.limiter.RateLimiter;
 import ashes.of.bomber.sink.histogram.HistogramTimelinePrintStreamPrinter;
 import ashes.of.bomber.sink.histogram.HistogramTimelineSink;
+import ashes.of.bomber.sink.influx.InfluxDbSink;
+import ashes.of.bomber.sink.clickhouse.ClickHouseSink;
 import ashes.of.bomber.squad.zookeeper.ZookeeperBarrierBuilder;
 import ashes.of.bomber.watcher.Log4jWatcher;
 import org.apache.logging.log4j.LogManager;
@@ -23,7 +26,7 @@ import java.time.temporal.ChronoUnit;
  * Example test application with some test cases built via builder
  */
 public class ExampleAccountsTestApp implements TestGroupBuilderProvider {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public static TestGroupBuilder create(String appUrl, boolean barrier) {
         return new TestGroupBuilder()
@@ -51,6 +54,14 @@ public class ExampleAccountsTestApp implements TestGroupBuilderProvider {
                 // log all times to console via log4j and HdrHistogram
                 // .sink(new Log4jSink())
                 .sink(new HistogramTimelineSink(ChronoUnit.SECONDS, new HistogramTimelinePrintStreamPrinter()))
+                .sink(new InfluxDbSink(
+                        System.getenv().getOrDefault("BOMBER_INFLUX_URL", "http://localhost:8086"),
+                        System.getenv().getOrDefault("BOMBER_INFLUX_BUCKET", "bomber"),
+                        "bomber",
+                        System.getenv().getOrDefault("BOMBER_INFLUX_TOKEN", "dev-token")))
+                .sink(new ClickHouseSink(
+                        System.getenv().getOrDefault("BOMBER_CLICKHOUSE_URL", "http://localhost:8123"),
+                        System.getenv().getOrDefault("BOMBER_CLICKHOUSE_DB", "bomber")))
                 // .sink(new HistogramSink())
                 .watcher(new Log4jWatcher())
                 .add(builder)

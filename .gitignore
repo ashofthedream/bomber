@@ -3,3 +3,10 @@
 build
 out
 *.iml
+.hermes/
+reviews/
+specs/
+docs/
+bomber-cli/test-users-config.yml
+bomber-cli/src/test/resources/
+clickhouse/users.d/default-user.xml

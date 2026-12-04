@@ -1,8 +1,9 @@
 package ashes.of.bomber.carrier.config;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.Bomber;
 import ashes.of.bomber.builders.BomberBuilder;
-import ashes.of.bomber.builders.TestGroupBuilder;
+import ashes.of.bomber.builders.ProviderBuilder;
 import ashes.of.bomber.builders.TestGroupBuilderProvider;
 import ashes.of.bomber.builders.TestSuiteBuilderProvider;
 import ashes.of.bomber.carrier.config.properties.BomberProperties;
@@ -11,16 +12,15 @@ import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.watcher.Watcher;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-import java.lang.reflect.Constructor;
-
 @Configuration
 @EnableConfigurationProperties(BomberProperties.class)
 public class BomberConfiguration {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final TestPackageScanner scanner;
 
@@ -29,7 +29,7 @@ public class BomberConfiguration {
     }
 
     @Bean
-    public Bomber bomberApp(BomberProperties properties) {
+    public Bomber bomberApp(BomberProperties properties, @Qualifier("bomberProvider") ProviderBuilder provider) {
         log.debug("Create bomber with properties: {}", properties);
 
         var builder = new BomberBuilder();
@@ -38,8 +38,7 @@ public class BomberConfiguration {
             log.debug("Found sink: {}", name);
             try {
                 Class<?> cls = Class.forName(name);
-                Constructor<?> constructor = cls.getConstructor();
-                builder.sink((Sink) constructor.newInstance());
+                builder.sink((Sink) cls.getConstructor().newInstance());
             } catch (Throwable e) {
                 log.warn("No class found for sink: {} or some other bad thing happened, skip it", name, e);
             }
@@ -49,8 +48,7 @@ public class BomberConfiguration {
             log.debug("Found watcher: {}", name);
             try {
                 Class<?> cls = Class.forName(name);
-                Constructor<?> constructor = cls.getConstructor();
-                builder.watcher((Watcher) constructor.newInstance());
+                builder.watcher((Watcher) cls.getConstructor().newInstance());
             } catch (Throwable e) {
                 log.warn("No class found for watcher: {} or some other bad thing happened, skip it", name, e);
             }
@@ -91,6 +89,8 @@ public class BomberConfiguration {
             }
         }
 
+
+        builder.provider(provider);
 
         return builder.build();
     }

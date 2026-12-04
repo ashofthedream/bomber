@@ -1,5 +1,6 @@
 package ashes.of.bomber.runner;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.core.TestGroup;
 import ashes.of.bomber.core.TestSuite;
 import ashes.of.bomber.events.EventMachine;
@@ -24,7 +25,7 @@ import java.util.stream.Collectors;
 
 
 public class TestFlightTask implements Runnable {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final TestFlightPlan flightPlan;
     private final EventMachine em;
@@ -95,7 +96,6 @@ public class TestFlightTask implements Runnable {
                             return;
                         }
 
-                        // todo return report with error? but now fail fast approach used
                         var child = new TestSuiteTask( this, em, plan, testSuite);
                         children.add(child);
 

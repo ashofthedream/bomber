@@ -1,5 +1,6 @@
 package ashes.of.bomber.example.accounts.tests;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.builders.TestSuiteBuilder;
 import ashes.of.bomber.example.accounts.client.AccountClient;
 import ashes.of.bomber.example.dto.CreateAccountRequest;
@@ -12,7 +13,7 @@ import java.util.Random;
 
 
 public class AccountControllerLoadTest {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public record Context(Random random, AccountClient accountClient) {
         long randomId() {

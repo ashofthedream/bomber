@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.controllers;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.dto.ResponseEntities;
 import ashes.of.bomber.atc.services.CarrierService;
 import ashes.of.bomber.carrier.dto.carrier.CarrierDto;
@@ -18,7 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping
 public class CarrierController {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final CarrierService carrierService;
 

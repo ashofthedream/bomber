@@ -1,5 +1,6 @@
 package ashes.of.bomber.example.users.tests;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.annotations.BeforeTestSuite;
 import ashes.of.bomber.annotations.LoadTestCase;
 import ashes.of.bomber.annotations.LoadTestSettings;
@@ -18,7 +19,7 @@ import java.util.Random;
 @LoadTestSettings(time = 30, iterations = 5000)
 @Throttle(threshold = 100, shared = true)
 public class UserControllerLoadTest {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final Random random = new Random();
     private final UsersClient usersClient;
@@ -31,11 +32,12 @@ public class UserControllerLoadTest {
     public void beforeAll() {
         log.info("Create 1000 test users");
         for (int i = 0; i < 1000; i++) {
-            if ((i + 1) % 100 == 0) {
-                log.debug("Created {} users", i);
+            int userId = i + 1;
+            if (userId % 100 == 0) {
+                log.debug("Created {} users", userId);
             }
 
-            usersClient.createUser(new CreateUserRequest("username#" + (i + 1)))
+            usersClient.createUser(new CreateUserRequest("username#" + userId))
                     .block();
         }
     }

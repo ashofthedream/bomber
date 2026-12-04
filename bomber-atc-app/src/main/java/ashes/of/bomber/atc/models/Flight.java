@@ -72,6 +72,10 @@ public class Flight {
         return this;
     }
 
+    public int getCarriersCount() {
+        return carriersCount;
+    }
+
     public boolean isOver() {
         var started = carriersStarted.get();
         return started > 0 && started == carriersFinished.get();

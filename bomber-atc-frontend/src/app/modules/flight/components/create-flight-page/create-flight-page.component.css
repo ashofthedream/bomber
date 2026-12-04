@@ -1,0 +1,8 @@
+
+tr[draggable] {
+  cursor: grab;
+}
+
+tr.drag-over {
+  background: #e6f7ff;
+}

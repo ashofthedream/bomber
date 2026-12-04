@@ -30,7 +30,8 @@ public class ProviderBuilder {
 
     public Context build() {
         other.forEach(provider -> {
-            provider.scope.forEach(scope::putIfAbsent);
+            var ctx = provider.build();
+            ctx.scope().forEach(scope::putIfAbsent);
         });
 
         var types = new Class[scope.size()];
@@ -40,8 +41,7 @@ public class ProviderBuilder {
         scope.forEach((type, supplier) -> {
             int i = seq.getAndIncrement();
             types[i] = type;
-            Object arg = supplier.get();
-            args[i] = arg;
+            args[i] = supplier.get();
         });
 
         return new Context(scope, types, args);

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { User } from '../models/user';
 import { switchIfEmpty } from '../rx/switch-if-empty';
 import { LocalStorageService } from './local-storage.service';
@@ -12,9 +12,9 @@ export class UserService {
   constructor(private readonly storage: LocalStorageService) {
   }
 
-  getUser(): Observable<User> {
+  getUser(): Observable<User | null> {
     return this.storage.load<User>('bomber.atc.user')
-        .pipe(switchIfEmpty(null));
+        .pipe(switchIfEmpty(of(null)));
   }
 
   saveUser(user: User) {

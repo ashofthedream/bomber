@@ -1,5 +1,6 @@
 package ashes.of.bomber.core;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.flight.Iteration;
 import ashes.of.bomber.methods.LifeCycleHolder;
 import ashes.of.bomber.methods.LifeCycleMethod;
@@ -22,7 +23,7 @@ public record TestSuite<T>(String name,
                            List<LifeCycleHolder<T>> afterCase,
                            List<LifeCycleHolder<T>> afterSuite) {
 
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public Object getContext() {
         return context.get();

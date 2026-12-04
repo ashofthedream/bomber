@@ -16,6 +16,6 @@ export class GetUser implements Action {
 export class GetUserSuccess implements Action {
   public readonly type = UserAction.GetUserSuccess;
 
-  constructor(public readonly user: User) {
+  constructor(public readonly user: User | null) {
   }
 }

@@ -1,27 +1,40 @@
 <nz-page-header [nzGhost]="false">
   <nz-page-header-title>
-    Active Flight <span *ngIf="flight | async let fl">#{{fl.plan.id}}</span>
-  </nz-page-header-title>
+    Active Flight @if (flight | async; as fl) {
+    <span>#{{fl.plan.id}}</span>
+  }
+</nz-page-header-title>
 </nz-page-header>
 
 <div class="lower-block">
   <div nz-row [nzGutter]="[20, 20]">
     <div nz-col nzSpan="24">
-      <nz-card nzTitle="Flight Graph" class="lower-block">
-        <atc-flight-graph></atc-flight-graph>
-      </nz-card>
-    </div>
-
-    <div nz-col nzSpan="24">
-      <nz-card nzTitle="Flight Progress">
-        <atc-flight-progress></atc-flight-progress>
-      </nz-card>
-    </div>
-
-    <div nz-col nzSpan="24">
-      <nz-card nzTitle="Flight Log">
-        <atc-flight-log-table></atc-flight-log-table>
+      <nz-card nzTitle="No Active Flight">
+        <p>There is no active flight right now. Create one on <a href="/flights/create">Flights / Create</a>, or start a default flight.</p>
       </nz-card>
     </div>
   </div>
 </div>
+@if (flight | async; as fl) {
+  <div class="lower-block">
+    <div nz-row [nzGutter]="[20, 20]">
+      <div nz-col nzSpan="24">
+        <nz-card nzTitle="Flight Graph" class="lower-block">
+          <atc-flight-graph></atc-flight-graph>
+        </nz-card>
+      </div>
+
+      <div nz-col nzSpan="24">
+        <nz-card nzTitle="Flight Progress">
+          <atc-flight-progress></atc-flight-progress>
+        </nz-card>
+      </div>
+
+      <div nz-col nzSpan="24">
+        <nz-card nzTitle="Flight Log">
+          <atc-flight-log-table></atc-flight-log-table>
+        </nz-card>
+      </div>
+    </div>
+  </div>
+}

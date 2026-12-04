@@ -39,6 +39,16 @@ public class CarrierDto {
         return this;
     }
 
+    // name the same list "apps"/"suites" for the atc-frontend Carrier model
+    // (frontend tree mapper reads .apps/.suites; backend field is testGroups/testSuites)
+    public List<TestGroupDto> getApps() {
+        return testGroups;
+    }
+
+    public List<TestSuiteDto> getSuites() {
+        return testSuites;
+    }
+
     public List<TestSuiteDto> getTestSuites() {
         return testSuites;
     }

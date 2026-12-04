@@ -1,5 +1,6 @@
 package ashes.of.bomber.cli;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.Bomber;
 import ashes.of.bomber.builders.BomberBuilder;
 import ashes.of.bomber.builders.ConfigurationBuilder;
@@ -12,30 +13,32 @@ import ashes.of.bomber.builders.SettingsBuilder;
 import ashes.of.bomber.configuration.dto.ConfigurationDto;
 import ashes.of.bomber.configuration.dto.SettingsDto;
 import ashes.of.bomber.sink.Sink;
-import ashes.of.bomber.utils.Sleep;
 import ashes.of.bomber.watcher.Watcher;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.springframework.http.HttpMethod;
-import org.springframework.web.reactive.function.client.WebClient;
 import picocli.CommandLine;
+import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpRequest.BodyPublishers;
+import java.net.http.HttpResponse.BodyHandlers;
 import java.util.List;
-import java.util.Objects;
 
+@Command(name = "bomber-cli", mixinStandardHelpOptions = true, description = "Load-testing CLI runner")
 public class BomberCli implements Runnable {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     @Option(names = { "-f", "--file" }, description = "Configuration file (yaml, json)")
     String file = "";
-
 
     @Option(names = { "-t", "--threads" }, description = "Threads count")
     Integer threadsCount;
@@ -53,17 +56,19 @@ public class BomberCli implements Runnable {
     public void run() {
         var config = createBomberConfig();
         var bomber = createBomber(config);
-        bomber.start();
-
-        Sleep.sleepQuietlyExact(1000);
+        bomber.start(); // blocks until the flight is over
     }
 
     private BomberConfig createBomberConfig() {
-        if (file != null) {
-            return createBomberConfigFromFile();
-        }
-        else {
+        try {
+            if (file != null && !file.isEmpty()) {
+                return createBomberConfigFromFile();
+            }
             return createBomberConfigFromOptions();
+        } catch (CommandLine.ParameterException e) {
+            throw e;
+        } catch (RuntimeException e) {
+            throw new CommandLine.ParameterException(new CommandLine(this), e.getMessage() == null ? "invalid configuration" : e.getMessage(), e);
         }
     }
 
@@ -74,7 +79,7 @@ public class BomberCli implements Runnable {
             var mapper = new ObjectMapper(new YAMLFactory());
             return mapper.readValue(f, BomberConfig.class);
         } catch (IOException e) {
-            throw new RuntimeException("Can't read config from file", e);
+            throw new CommandLine.ParameterException(new CommandLine(this), "Can't read config from file: " + file, e);
         }
     }
 
@@ -93,8 +98,8 @@ public class BomberCli implements Runnable {
         var configuration = new ConfigurationDto()
                 .setSettings(settings);
 
-        if (params.size() < 2)
-            throw new RuntimeException("please profile method, like GET or POST and URL");
+        if (params == null || params.size() < 2)
+            throw new CommandLine.ParameterException(new CommandLine(this), "please profile method, like GET or POST and URL");
 
         var http = new HttpRequestConfig(params.get(0), params.get(1), null);
         var testCases = List.of(
@@ -185,27 +190,26 @@ public class BomberCli implements Runnable {
 
         var http = config.http();
         if (http != null) {
-            WebClient webClient = WebClient.builder()
-                    .build();
-
-            var method = HttpMethod.resolve(http.method());
-            Objects.requireNonNull(method, "invalid http method: " + http.method());
-
             testCase.test((context, tools) -> {
-                var request = webClient.method(method)
-                        .uri(http.url());
-//                        .body(BodyInserters.fromValue(http.payload()));
+                var client = HttpClient.newHttpClient();
+                var request = HttpRequest.newBuilder(URI.create(http.url()))
+                        .method(http.method().toUpperCase(), BodyPublishers.noBody())
+                        .build();
+                var stopwatch = tools.stopwatch("async");
 
                 if (config.async()) {
-                    var stopwatch = tools.stopwatch("async");
-                    request.retrieve()
-                            .toBodilessEntity()
-                            .subscribe(entity -> stopwatch.success(), stopwatch::fail);
-                }
-                else {
-                    request.retrieve()
-                            .toBodilessEntity()
-                            .block();
+                    client.sendAsync(request, BodyHandlers.discarding())
+                            .whenComplete((resp, err) -> {
+                                if (err == null) stopwatch.success();
+                                else stopwatch.fail();
+                            });
+                } else {
+                    try {
+                        client.send(request, BodyHandlers.discarding());
+                        stopwatch.success();
+                    } catch (Exception e) {
+                        stopwatch.fail();
+                    }
                 }
             });
         }

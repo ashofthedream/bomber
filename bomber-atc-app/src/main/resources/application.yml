@@ -30,5 +30,5 @@ spring:
 bomber:
   atc:
     security:
-      username: admin
+      username: admin,admin@atc.bomber
       password: admin

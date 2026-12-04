@@ -1,5 +1,6 @@
 package ashes.of.bomber.pool;
 
+import java.lang.invoke.MethodHandles;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 
 public class WorkerPool implements ExecutorService {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final AtomicInteger threadNumberSeq = new AtomicInteger();
     private final List<WorkerThread> workers = new CopyOnWriteArrayList<>();
@@ -48,8 +49,17 @@ public class WorkerPool implements ExecutorService {
     public void shutdown() {
         log.info("Shutdown WorkerPool, {} workers will receive a stop signal", workers.size());
 
-        workers.forEach(WorkerThread::stop);
+        workers.forEach(WorkerPool::interruptQuietly);
         workers.clear();
+    }
+
+    private static void interruptQuietly(Thread thread) {
+        thread.interrupt();
+        try {
+            thread.join(250);
+        } catch (InterruptedException ignored) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @Override

@@ -1,5 +1,6 @@
 package ashes.of.bomber.carrier.services;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -16,7 +17,7 @@ import java.net.URI;
 
 @Service
 public class CarrierService {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final WebClient webClient = WebClient.builder()
             .build();

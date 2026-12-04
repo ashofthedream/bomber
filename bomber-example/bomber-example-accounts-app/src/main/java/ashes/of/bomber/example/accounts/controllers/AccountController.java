@@ -1,5 +1,6 @@
 package ashes.of.bomber.example.accounts.controllers;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.example.accounts.services.AccountService;
 import ashes.of.bomber.example.dto.CreateAccountRequest;
 import ashes.of.bomber.example.dto.CreateAccountsResponse;
@@ -22,7 +23,7 @@ import static ashes.of.bomber.example.utils.SleepUtils.sleepQuietlyAround;
 
 @RestController
 public class AccountController {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final AccountService accountService;
 

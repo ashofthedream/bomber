@@ -13,7 +13,7 @@ import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicReference;
 
 public class TestCaseProcessor<T> {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final TestCaseBuilder<T> builder;
 
@@ -46,13 +46,13 @@ public class TestCaseProcessor<T> {
     private TestCaseMethod<T> buildTestCaseMethod(Method method) {
         try {
             MethodHandle mh = MethodHandles.lookup().unreflect(method);
-            AtomicReference<TestCaseMethod<T>> ref = new AtomicReference<>();
+            var ref = new AtomicReference<TestCaseMethod<T>>();
             if (method.getParameterTypes().length == 0) {
                 return (suite, tools) -> {
-                    TestCaseMethod<T> proxy = ref.get();
+                    var proxy = ref.get();
                     if (proxy == null) {
                         log.debug("Init test case method: {} proxy", method.getName());
-                        MethodHandle bind = mh.bindTo(suite);
+                        var bind = mh.bindTo(suite);
 
                         proxy = (o, t) -> bind.invoke();
                         ref.set(proxy);
@@ -62,10 +62,10 @@ public class TestCaseProcessor<T> {
                 };
             } else {
                 return (suite, tools) -> {
-                    TestCaseMethod<T> proxy = ref.get();
+                    var proxy = ref.get();
                     if (proxy == null) {
                         log.debug("Init test case method: {} proxy", method.getName());
-                        MethodHandle bind = mh.bindTo(suite);
+                        var bind = mh.bindTo(suite);
 
                         proxy = (o, t) -> bind.invokeWithArguments(t);
                         ref.set(proxy);

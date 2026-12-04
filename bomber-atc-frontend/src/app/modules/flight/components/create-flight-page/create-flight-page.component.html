@@ -12,33 +12,59 @@
 <div class="lower-block">
   <div nz-row [nzGutter]="[20, 20]">
     <div nz-col nzSpan="8">
-      <atc-app-active editable="true"></atc-app-active>
+      <atc-app-active [editable]="true"></atc-app-active>
     </div>
 
     <div nz-col nzSpan="16">
       <nz-card nzTitle="Flight Plan">
-        <nz-table [nzData]="testApps | async" nzSize="small" [nzShowPagination]="false">
+        <div style="margin-bottom: 8px">
+          <button nz-button nzType="link" nzSize="small" (click)="openGlobalSettings(settingsForm, defaultSettings)">Settings for all table</button>
+        </div>
+        @if (globalConfig | async; as g) {
+          <div style="margin-bottom: 8px">
+            <span>threads={{g.settings.threads}}, duration={{g.settings.duration}}s, iterations={{g.settings.iterations}}</span>
+            @if (configurationDiffers(g)) {
+              <span [style.color]="'red'">*modified</span>
+            } @else {
+              <span [style.color]="'green'">default</span>
+            }
+          </div>
+        }
+        <nz-table [nzData]="(testApps | async) ?? []" nzSize="small" [nzShowPagination]="false">
           <thead>
-          <tr>
-            <th>Test App</th>
-            <th>Test Suite</th>
-            <th>Test Case</th>
-            <th>Settings</th>
-          </tr>
+            <tr>
+              <th>Test App</th>
+              <th>Test Suite</th>
+              <th>Test Case</th>
+              <th>Settings</th>
+              <th></th>
+            </tr>
           </thead>
           <tbody>
-          <ng-container *ngFor="let testApp of testApps | async">
-            <ng-container *ngFor="let testSuite of testApp.testSuites">
-              <ng-container *ngFor="let testCase of testSuite.testCases">
-                <tr>
-                  <td>{{testApp.name}}</td>
-                  <td>{{testSuite.name}}</td>
-                  <td>{{testCase.name}}</td>
-                  <td></td>
-                </tr>
-              </ng-container>
-            </ng-container>
-          </ng-container>
+            @for (testApp of testApps | async; track testApp) {
+              @for (testSuite of testApp.testSuites; track testSuite) {
+                @for (testCase of testSuite.testCases; track testCase) {
+                  <tr draggable="true"
+                      [class.drag-over]="dragOverIdx === $any($index) && dragFrom?.app === testApp.name && dragFrom?.suite === testSuite.name"
+                      (dragstart)="dragStart(testApp.name, testSuite.name, $any($index))"
+                      (dragover)="dragOver($event, $any($index))"
+                      (dragleave)="dragLeave()"
+                      (drop)="drop($event, testApp.name, testSuite.name, $any($index))">
+                    <td>{{testApp.name}}</td>
+                    <td>{{testSuite.name}}</td>
+                    <td>{{testCase.name}}</td>
+                    <td>
+                      <button nz-button nzType="link" nzSize="small"
+                              (click)="openSettings(settingsForm, testApp.name, testSuite.name, testCase.name, $any(testCase.configuration))">Settings{{configurationDiffers($any(testCase.configuration)) ? '*' : ''}}</button>
+                    </td>
+                    <td>
+                      <button nz-button nzType="link" nzSize="small"
+                              (click)="removeFromFlight(testApp.name, testSuite.name, testCase.name)">Remove</button>
+                    </td>
+                  </tr>
+                }
+              }
+            }
           </tbody>
         </nz-table>
       </nz-card>
@@ -46,11 +72,40 @@
 
     <div nz-col nzSpan="8">
       <nz-card nzTitle="Carriers">
-        <p *ngFor="let carrier of carriers | async">
-          {{carrier.id}}
-        </p>
+        @for (carrier of carriers | async; track carrier) {
+          <p>
+            {{carrier.id}}
+          </p>
+        }
       </nz-card>
     </div>
   </div>
 </div>
+
+<ng-template #settingsForm>
+  <div nz-row [nzGutter]="[16, 16]">
+    <div nz-col nzSpan="12">
+      <label>Threads</label>
+      <input nz-input type="number" [value]="settingsThreads" (input)="settingsThreads = $any($event.target).value">
+      <span [style.color]="isDefaultThreads() ? 'green' : 'red'">{{ isDefaultThreads() ? 'default' : 'modified' }}</span>
+    </div>
+    <div nz-col nzSpan="12">
+      <label>Duration, s</label>
+      <input nz-input type="number" [value]="settingsDurationSeconds" (input)="settingsDurationSeconds = $any($event.target).value">
+      <span [style.color]="isDefaultDurationSeconds() ? 'green' : 'red'">{{ isDefaultDurationSeconds() ? 'default' : 'modified' }}</span>
+    </div>
+    <div nz-col nzSpan="12">
+      <label>Iterations</label>
+      <input nz-input type="number" [value]="settingsIterations" (input)="settingsIterations = $any($event.target).value">
+      <span [style.color]="isDefaultIterations() ? 'green' : 'red'">{{ isDefaultIterations() ? 'default' : 'modified' }}</span>
+    </div>
+    <div nz-col nzSpan="24">
+      <button nz-button nzType="primary" (click)="saveSettings()">Save</button>
+      <button nz-button nzType="default" (click)="saveSettingsForAll()">Save for all</button>
+      @if (settingsDiffers()) {
+        <span [style.color]="'red'">differs from defaults</span>
+      }
+    </div>
+  </div>
+</ng-template>
 

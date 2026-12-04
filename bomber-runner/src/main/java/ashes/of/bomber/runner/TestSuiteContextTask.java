@@ -1,5 +1,6 @@
 package ashes.of.bomber.runner;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.core.TestSuite;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -8,7 +9,7 @@ import javax.annotation.Nullable;
 import java.util.concurrent.CountDownLatch;
 
 public class TestSuiteContextTask {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     @Nullable
     private volatile Object context;

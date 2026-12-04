@@ -14,7 +14,7 @@ apply plugin: 'io.spring.dependency-management'
 
 tasks {
     bootJar {
-        archiveFileName = "bomber-example-accounts-app.jar"
+        archiveFileName = "bomber-example-gateway-app.jar"
     }
 }
 

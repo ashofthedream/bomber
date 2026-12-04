@@ -1,5 +1,6 @@
 package ashes.of.bomber.runner;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.builders.BomberBuilder;
 import ashes.of.bomber.builders.TestGroupBuilder;
 import ashes.of.bomber.runner.tests.AllLifecycleMethodsTest;
@@ -11,7 +12,7 @@ import org.junit.jupiter.api.BeforeEach;
 
 
 public class AnnotationLifecycleTest extends LifecycleTest {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     @BeforeEach
     public void setUp() {

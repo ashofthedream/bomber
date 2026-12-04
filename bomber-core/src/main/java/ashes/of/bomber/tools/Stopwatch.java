@@ -11,9 +11,9 @@ public class Stopwatch {
 
     private final Iteration it;
     private final String label;
-    private final Consumer<Record> timeRecorded;
+    private final Consumer<IterationResult> timeRecorded;
 
-    public Stopwatch(Iteration it, String label, Consumer<Record> timeRecorded) {
+    public Stopwatch(Iteration it, String label, Consumer<IterationResult> timeRecorded) {
         this.it = it;
         this.label = label;
         this.timeRecorded = timeRecorded;
@@ -28,23 +28,23 @@ public class Stopwatch {
         return it.test().name() + (this.label.isEmpty() ? "" : "." + this.label);
     }
 
-    public Record success() {
+    public IterationResult success() {
         long elapsed = elapsed();
         String label = label();
-        Record record = new Record(it, label, this.timestamp, elapsed, true, null);
+        IterationResult record = new IterationResult(it, label, this.timestamp, elapsed, true, null);
         timeRecorded.accept(record);
         return record;
     }
 
-    public Record fail(@Nullable Throwable th) {
+    public IterationResult fail(@Nullable Throwable th) {
         long elapsed = elapsed();
         String label = label();
-        Record record = new Record(it, label, this.timestamp, elapsed, false, th);
+        IterationResult record = new IterationResult(it, label, this.timestamp, elapsed, false, th);
         timeRecorded.accept(record);
         return record;
     }
 
-    public Record fail() {
+    public IterationResult fail() {
         return fail(null);
     }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { StartDefaultFlight, StopFlight } from '../../../flight/store/flight.actions';
 import { AtcState } from '../../../shared/store/atc.state';
@@ -7,7 +7,9 @@ import { isStartDisabled, isStopDisabled } from '../../store/carrier.selectors';
 
 
 @Component({
+  standalone: false,
   selector: 'atc-carrier-active',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './active-carriers-page.component.html'
 })
 export class ActiveCarriersPageComponent implements OnInit {

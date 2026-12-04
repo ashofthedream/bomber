@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.utils;
 
+import java.lang.invoke.MethodHandles;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.web.reactive.function.client.ClientRequest;
@@ -10,7 +11,7 @@ import reactor.core.publisher.Mono;
 import java.util.List;
 
 public class HttpUtils {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public static Mono<ClientResponse> logRequest(ClientRequest request, ExchangeFunction next) {
         StringBuilder headers = new StringBuilder();

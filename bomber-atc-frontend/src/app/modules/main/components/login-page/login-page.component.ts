@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -7,12 +7,14 @@ import { Login } from '../../../auth/store/auth.actions';
 import { AtcState } from '../../../shared/store/atc.state';
 
 @Component({
+  standalone: false,
   selector: 'atc-login-page',
   templateUrl: './login-page.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login-page.component.css']
 })
 export class LoginPageComponent implements OnInit {
-  form: FormGroup;
+  form!: FormGroup;
 
   constructor(private readonly fb: FormBuilder,
               private readonly authService: AuthService,

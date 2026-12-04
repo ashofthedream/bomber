@@ -28,10 +28,16 @@ configurations {
 
 
 dependencies {
+    implementation project(':bomber-core')
     implementation project(':bomber-carrier-starter')
     implementation project(':bomber-squad-zookeeper')
+    implementation project(':bomber-example:bomber-example-users-client')
     implementation project(':bomber-example:bomber-example-users-tests')
     implementation project(':bomber-example:bomber-example-accounts-tests')
+
+    implementation project(':bomber-sinks:bomber-sink-influx')
+    implementation project(':bomber-sinks:bomber-sink-clickhouse')
+    implementation project(':bomber-sinks:bomber-sink-prometheus')
 
     implementation 'org.springframework.boot:spring-boot-devtools'
     implementation 'org.springframework.boot:spring-boot-starter-log4j2'

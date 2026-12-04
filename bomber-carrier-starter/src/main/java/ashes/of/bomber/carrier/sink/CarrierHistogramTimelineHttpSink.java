@@ -1,5 +1,6 @@
 package ashes.of.bomber.carrier.sink;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.carrier.dto.events.HistogramPointDto;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
 import ashes.of.bomber.carrier.services.CarrierService;
@@ -9,7 +10,7 @@ import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.sink.histogram.HistogramTimelineDummyPrinter;
 import ashes.of.bomber.sink.histogram.HistogramTimelineSink;
-import ashes.of.bomber.tools.Record;
+import ashes.of.bomber.tools.IterationResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.springframework.cloud.zookeeper.serviceregistry.ServiceInstanceRegistration;
@@ -22,7 +23,7 @@ import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_HISTOGR
 
 @Component
 public class CarrierHistogramTimelineHttpSink implements Sink {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final AtomicLong lastUpdate = new AtomicLong(0);
     private final HistogramTimelineSink sink;
@@ -37,7 +38,7 @@ public class CarrierHistogramTimelineHttpSink implements Sink {
     }
 
     @Override
-    public void timeRecorded(Record record) {
+    public void timeRecorded(IterationResult record) {
         sink.timeRecorded(record);
         var current = System.currentTimeMillis() / 1000;
         var last = lastUpdate.get();

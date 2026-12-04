@@ -1,5 +1,6 @@
 package ashes.of.bomber.builders;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.core.TestGroup;
 import ashes.of.bomber.core.TestSuite;
 import ashes.of.bomber.processors.TestGroupProcessor;
@@ -22,7 +23,7 @@ import java.util.stream.Stream;
 
 
 public class TestGroupBuilder {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private String name;
 

@@ -16,7 +16,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 
 public class TestGroupProcessor {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final TestGroupBuilder builder = new TestGroupBuilder();
     private final AtomicReference<Object> group = new AtomicReference<>();

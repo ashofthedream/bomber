@@ -4,6 +4,10 @@ dependencies {
     implementation project(':bomber-runner')
     implementation project(':bomber-dto')
 
+    implementation project(':bomber-sinks:bomber-sink-influx')
+    implementation project(':bomber-sinks:bomber-sink-clickhouse')
+    implementation project(':bomber-sinks:bomber-sink-prometheus')
+
     implementation('org.springframework.cloud:spring-cloud-starter-loadbalancer:4.2.0') {
         exclude  group: 'org.springframework.cloud', module: 'spring-cloud-starter-netflix-ribbon'
     }

@@ -1,6 +1,6 @@
 package ashes.of.bomber.sink;
 
-import ashes.of.bomber.tools.Record;
+import ashes.of.bomber.tools.IterationResult;
 import ashes.of.bomber.events.EventHandler;
 import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.events.TestFlightStartedEvent;
@@ -14,7 +14,7 @@ import ashes.of.bomber.events.TestSuiteStartedEvent;
 public interface Sink {
 
     default void configure(EventHandler handler) {
-        handler .handle(Record.class, this::timeRecorded)
+        handler .handle(IterationResult.class, this::timeRecorded)
                 .handle(TestFlightStartedEvent.class, this::beforeTestFlight)
                 .handle(TestSuiteStartedEvent.class, this::beforeTestSuite)
                 .handle(TestCaseStartedEvent.class, this::beforeTestCase)
@@ -32,7 +32,7 @@ public interface Sink {
      * @param record call time record
      * Invokes then test app shuts down
      */
-    default void timeRecorded(Record record) {
+    default void timeRecorded(IterationResult record) {
     }
 
     /**

@@ -1,5 +1,6 @@
 package ashes.of.bomber;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.annotations.LoadTestGroup;
 import ashes.of.bomber.annotations.LoadTestCase;
 import ashes.of.bomber.annotations.LoadTestSettings;
@@ -16,7 +17,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class BomberTest {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     @LoadTestGroup
     @LoadTestSettings(time = 1)

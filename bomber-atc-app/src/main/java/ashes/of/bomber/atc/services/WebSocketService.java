@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.services;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.dto.events.WebSocketEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -9,7 +10,7 @@ import reactor.core.publisher.Sinks;
 
 @Service
 public class WebSocketService {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final Sinks.Many<WebSocketEvent> sink = Sinks.many()
             .multicast()

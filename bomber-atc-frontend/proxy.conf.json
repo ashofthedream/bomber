@@ -1,0 +1,9 @@
+{
+  "/atc": {
+    "target": "http://localhost:8088",
+    "secure": false,
+    "ws": true,
+    "changeOrigin": true,
+    "logLevel": "info"
+  }
+}

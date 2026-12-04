@@ -14,6 +14,7 @@ public class FlightDto {
     private List<SinkEvent> events;
     private Map<String, FlightProgress> progress;
     private Map<String, NavigableMap<Long, HistogramPointDto>> histogram;
+    private int carriersCount;
 
     public TestFlightPlan getPlan() {
         return plan;
@@ -48,6 +49,15 @@ public class FlightDto {
 
     public FlightDto setHistogram(Map<String, NavigableMap<Long, HistogramPointDto>> histogram) {
         this.histogram = histogram;
+        return this;
+    }
+
+    public int getCarriersCount() {
+        return carriersCount;
+    }
+
+    public FlightDto setCarriersCount(int carriersCount) {
+        this.carriersCount = carriersCount;
         return this;
     }
 }

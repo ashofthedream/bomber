@@ -22,7 +22,7 @@
 ////@RunWith(SpringRunner.class)
 //@SpringBootTest(webEnvironment = RANDOM_PORT)
 //public class UserControllerTest {
-//    private static final Logger log = LogManager.getLogger();
+//    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 //
 //    private static class ErrorCounter implements Sink {
 //

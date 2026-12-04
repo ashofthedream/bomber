@@ -1,13 +1,13 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { webSocket } from 'rxjs/webSocket';
 import { isAuthenticated } from './modules/auth/store/auth.selectors';
 import { AtcState } from './modules/shared/store/atc.state';
 import { GetUser } from './modules/shared/store/user.actions';
 
-
 @Component({
-  selector: 'atc',
+  standalone: false,
+  selector: 'atc-root',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './atc.component.html',
   styleUrls: ['./atc.component.css']
 })
@@ -22,4 +22,3 @@ export class AtcComponent implements OnInit {
     this.store.dispatch(new GetUser());
   }
 }
-

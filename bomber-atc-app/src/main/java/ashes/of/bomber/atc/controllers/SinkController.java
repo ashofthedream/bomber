@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.controllers;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.services.FlightService;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
 import org.apache.logging.log4j.LogManager;
@@ -12,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping
 public class SinkController {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final FlightService flightService;
 

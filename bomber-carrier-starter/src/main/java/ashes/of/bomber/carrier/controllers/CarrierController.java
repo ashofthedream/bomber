@@ -1,5 +1,6 @@
 package ashes.of.bomber.carrier.controllers;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.Bomber;
 import ashes.of.bomber.carrier.dto.flight.TestGroupDto;
 import ashes.of.bomber.carrier.dto.requests.FlightStartedResponse;
@@ -20,7 +21,7 @@ import java.util.Collection;
 
 @RestController
 public class CarrierController {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final Bomber bomber;
     private final CarrierService carrierService;

@@ -1,5 +1,6 @@
 package ashes.of.bomber.carrier.scanner;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.annotations.LoadTestGroup;
 import ashes.of.bomber.annotations.LoadTestSuite;
 import ashes.of.bomber.builders.TestGroupBuilder;
@@ -19,7 +20,7 @@ import java.util.stream.Stream;
 
 @Component
 public class TestPackageScanner {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public List<Class<?>> findTestGroups(List<String> packages) {
         var scanner = new ClassPathScanningCandidateComponentProvider(false);
