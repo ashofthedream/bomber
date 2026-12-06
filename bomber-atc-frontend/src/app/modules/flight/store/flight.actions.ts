@@ -1,9 +1,17 @@
 import { Action } from '@ngrx/store';
-import { AppTreeNode } from '../../app/store/app.state';
+import { AppTreeNode } from '../../core/store/app.state';
 import { Flight, FlightProgress, HistogramPoint, SinkEvent } from '../models/flight';
 import { TestFlight } from '../models/test-flight';
 import { TestFlightPlan } from '../models/test-flight-plan';
 
+
+export interface TestCaseSettings {
+  settings: {
+    threads: number;
+    duration: number;
+    iterations: number
+  }
+}
 
 export enum FlightAction {
   StartDefaultFlight = '[Flight] Start All',
@@ -23,6 +31,11 @@ export enum FlightAction {
 
   AddToFlight = '[Flight] Add to Flight',
   RemoveFromFlight = '[Flight] Remove From Flight',
+  UpdateFlightPlanTestCaseConfig = '[Flight] Update Flight Plan Test Case Config',
+  UpdateGlobalFlightPlanTestCaseConfig = '[Flight] Update Global Flight Plan Test Case Config',
+  MoveCaseInPlan = '[Flight] Move Case In Plan',
+  ApplyFlightPlanConfigToAll = '[Flight] Apply Flight Plan Config To All',
+  ResetFlightPlanSettings = '[Flight] Reset Flight Plan Settings',
   ToggleCarrier = '[Flight] Toggle Carrier',
 
   FlightProgressUpdated = '[Flight] Flight Progress Updated',
@@ -36,7 +49,8 @@ export type FlightActions =
     StopFlight | StopFlightSuccess |
     GetActiveFlight | GetActiveFlightSuccess |
     GetAllFlights | GetAllFlightsSuccess |
-    AddToFlight | RemoveFromFlight |
+    AddToFlight | RemoveFromFlight | UpdateFlightPlanTestCaseConfig | UpdateGlobalFlightPlanTestCaseConfig |
+    MoveCaseInPlan | ApplyFlightPlanConfigToAll | ResetFlightPlanSettings |
     ActiveFlightUpdated | FlightProgressUpdated | FlightHistogramUpdated | FlightLogUpdated;
 
 
@@ -100,18 +114,66 @@ export class GetAllFlightsSuccess implements Action {
 }
 
 
+export interface TestCaseRef {
+  testApp: string;
+  testSuite: string | null;
+  testCase: string | null;
+}
+
 export class AddToFlight implements Action {
   public readonly type = FlightAction.AddToFlight;
 
-  public constructor(public readonly testCase: AppTreeNode) {
+  public constructor(public readonly testCase: TestCaseRef) {
   }
 }
 
 export class RemoveFromFlight implements Action {
   public readonly type = FlightAction.RemoveFromFlight;
 
-  public constructor(public readonly testCase: AppTreeNode) {
+  public constructor(public readonly testCase: TestCaseRef) {
   }
+}
+
+export class UpdateFlightPlanTestCaseConfig implements Action {
+  public readonly type = FlightAction.UpdateFlightPlanTestCaseConfig;
+
+  public constructor(
+      public readonly testApp: string,
+      public readonly testSuite: string,
+      public readonly testCase: string,
+      public readonly configuration: TestCaseSettings
+  ) {
+  }
+}
+
+export class UpdateGlobalFlightPlanTestCaseConfig implements Action {
+  public readonly type = FlightAction.UpdateGlobalFlightPlanTestCaseConfig;
+
+  public constructor(public readonly configuration: TestCaseSettings) {
+  }
+}
+
+export class MoveCaseInPlan implements Action {
+  public readonly type = FlightAction.MoveCaseInPlan;
+
+  public constructor(
+      public readonly testApp: string,
+      public readonly testSuite: string,
+      public readonly fromIdx: number,
+      public readonly toIdx: number
+  ) {
+  }
+}
+
+export class ApplyFlightPlanConfigToAll implements Action {
+  public readonly type = FlightAction.ApplyFlightPlanConfigToAll;
+
+  public constructor(public readonly configuration: TestCaseSettings) {
+  }
+}
+
+export class ResetFlightPlanSettings implements Action {
+  public readonly type = FlightAction.ResetFlightPlanSettings;
 }
 
 

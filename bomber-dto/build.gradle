@@ -1,0 +1,6 @@
+version = '26.12.6-SNAPSHOT'
+
+
+dependencies {
+    implementation project(':bomber-core')
+}

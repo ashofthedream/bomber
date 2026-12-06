@@ -1,5 +1,6 @@
 package ashes.of.bomber.delayer;
 
+import java.lang.invoke.MethodHandles;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -8,7 +9,7 @@ import java.util.Random;
 import java.util.concurrent.locks.LockSupport;
 
 public class RandomDelayer implements Delayer {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final Random random = new Random();
     private final long min;

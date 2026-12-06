@@ -1,22 +1,14 @@
-buildscript {
-    repositories {
-        mavenCentral()
-        gradlePluginPortal()
-    }
-    dependencies {
-        classpath "gradle.plugin.com.github.johnrengelman:shadow:7.1.2"
-    }
+apply plugin: 'java'
+apply plugin: 'application'
+
+application {
+    mainClass = 'ashes.of.bomber.cli.BomberCli'
 }
 
-
-apply plugin: 'java'
-apply plugin: 'com.github.johnrengelman.shadow'
-
-
-version = '1.0.0-SNAPSHOT'
-
+version = '26.12.6-SNAPSHOT'
 
 jar {
+    archiveClassifier = ''
     manifest {
         attributes(
                 "Main-Class": "ashes.of.bomber.cli.BomberCli",
@@ -24,21 +16,42 @@ jar {
                 "Implementation-Version": version
         )
     }
-}
 
+    // self-contained runnable jar: java -jar bomber-cli-*.jar works without a classpath
+    from({
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        exclude 'module-info.class'
+        exclude 'META-INF/INDEX.LIST'
+        exclude 'META-INF/*.SF'
+        exclude 'META-INF/*.DSA'
+        exclude 'META-INF/*.RSA'
+        // only the app's own log4j2.xml (with the netty warn override) must win
+        exclude 'log4j2.xml'
+    }
+
+    // ServiceLoader + log4j2 plugin cache must be concatenated, not overwritten
+    ['META-INF/services', 'META-INF/org/apache/logging/log4j2'].each { dir ->
+        from({ configurations.runtimeClasspath.collect { dep ->
+            if (dep.isDirectory()) dep else zipTree(dep)
+        } }) {
+            include "$dir/**"
+            duplicatesStrategy = DuplicatesStrategy.INCLUDE
+        }
+    }
+}
 
 dependencies {
     implementation project(':bomber-core')
+    implementation project(':bomber-dto')
     implementation project(':bomber-runner')
 
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.13.3'
     implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.13.3'
 
-    implementation 'org.springframework.boot:spring-boot-starter-webflux:2.7.1'
-//    implementation 'org.springframework.boot:spring-boot-starter-log4j2:2.7.1'
-//    implementation 'org.apache.logging.log4j:log4j-slf4j-impl:2.14.1'
-
     implementation 'org.yaml:snakeyaml:1.30'
     implementation 'info.picocli:picocli:4.6.3'
-}
 
+    implementation 'org.apache.logging.log4j:log4j-core:2.24.3'
+}

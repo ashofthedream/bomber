@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Actions, Effect, ofType } from '@ngrx/effects';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
-import { map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
 import { activeCarrierIds } from '../../carrier/store/carrier.selectors';
 import { WebSocketService } from '../../shared/services/web-socket.service';
 import { AtcState } from '../../shared/store/atc.state';
@@ -14,12 +14,15 @@ import {
   FlightLogUpdated,
   FlightProgressUpdated,
   GetActiveFlightSuccess,
+  GetAllFlights,
+  GetAllFlightsSuccess,
   StartFlight,
   StartFlightSuccess,
   StopFlight,
   StopFlightSuccess
 } from './flight.actions';
-import { createdFlightPlan, defaultFlightPlan } from './flight.selectors';
+import { createdFlightPlan, defaultFlightPlan, createdFlightPlanGlobalConfiguration } from './flight.selectors';
+import { serverPlanToDisplay } from '../services/flight.service';
 
 @Injectable()
 export class FlightEffects {
@@ -30,86 +33,87 @@ export class FlightEffects {
               private readonly store: Store<AtcState>) {
   }
 
-  @Effect()
-  public startFlightWithDefaultPlan(): Observable<StartFlight> {
-    return this.actions
-        .pipe(
-            ofType(FlightAction.StartDefaultFlight),
-            withLatestFrom(this.store.select(defaultFlightPlan)),
-            map(([action, flight]) => new StartFlight(flight)),
-        );
-  }
+  readonly startFlightWithDefaultPlan$ = createEffect(() => this.actions
+      .pipe(
+          ofType(FlightAction.StartDefaultFlight),
+          withLatestFrom(this.store.select(defaultFlightPlan)),
+          map(([action, flight]) => new StartFlight(flight)),
+      ));
 
-  @Effect()
-  public startFlightWithCreatedPlan(): Observable<StartFlight> {
-    return this.actions
-        .pipe(
-            ofType(FlightAction.StartCreatedFlight),
-            withLatestFrom(this.store.select(createdFlightPlan)),
-            map(([action, flight]) => new StartFlight(flight)),
-        );
-  }
+  readonly startFlightWithCreatedPlan$ = createEffect(() => this.actions
+      .pipe(
+          ofType(FlightAction.StartCreatedFlight),
+          withLatestFrom(this.store.select(createdFlightPlan), this.store.select(createdFlightPlanGlobalConfiguration)),
+          map(([action, plan, globalConfiguration]) => {
+            const bakedFlight = globalConfiguration
+                ? {
+                    testApps: plan.testApps.map(app => ({
+                      ...app,
+                      testSuites: app.testSuites.map(suite => ({
+                        ...suite,
+                        testCases: suite.testCases.map(testCase => testCase.configuration
+                            ? testCase
+                            : { ...testCase, configuration: globalConfiguration })
+                      }))
+                    }))
+                  }
+                : plan;
+            return new StartFlight(bakedFlight as any);
+          }
+        )
+      )
+  );
 
-  @Effect()
-  public startFlight(): Observable<StartFlightSuccess> {
-    return this.actions
-        .pipe(
-            ofType<StartFlight>(FlightAction.StartFlight),
-            withLatestFrom(this.store.select(activeCarrierIds)),
-            switchMap(([action, carriers]) => this.flightService.startFlight(carriers, action.flight)),
-            map(response => new StartFlightSuccess(response.flightId))
-        );
-  }
+  readonly startFlight$ = createEffect(() => this.actions
+      .pipe(
+          ofType<StartFlight>(FlightAction.StartFlight),
+          withLatestFrom(this.store.select(activeCarrierIds)),
+          switchMap(([action, carriers]) => this.flightService.startFlight(carriers, action.flight)
+              .pipe(catchError(() => EMPTY))),
+          map(response => new StartFlightSuccess(response.id))
+      ));
 
-  @Effect()
-  public stopFlight(): Observable<StopFlightSuccess> {
-    return this.actions
-        .pipe(
-            ofType<StopFlight>(FlightAction.StopFlight),
-            switchMap(action => this.flightService.stopAll()),
-            map(response => new StopFlightSuccess())
-        );
-  }
+  readonly stopFlight$ = createEffect(() => this.actions
+      .pipe(
+          ofType<StopFlight>(FlightAction.StopFlight),
+          switchMap(action => this.flightService.stopAll()
+              .pipe(catchError(() => EMPTY))),
+          map(response => new StopFlightSuccess())
+      ));
 
-  @Effect()
-  public getActiveFlightByWebSocket(): Observable<ActiveFlightUpdated> {
-    return this.webSocketService.activeFlight()
-        .pipe(
-            map(plan => new ActiveFlightUpdated(plan))
-        );
-  }
+  readonly getActiveFlightByWebSocket$ = createEffect(() => this.webSocketService.activeFlight()
+      .pipe(
+          map(plan => new ActiveFlightUpdated(serverPlanToDisplay(plan)))
+      ));
 
-  @Effect()
-  public getActiveFlightProgressByWebSocket(): Observable<FlightProgressUpdated> {
-    return this.webSocketService.activeFlightProgress()
-        .pipe(
-            map(progress => new FlightProgressUpdated(progress))
-        );
-  }
+  readonly getActiveFlightProgressByWebSocket$ = createEffect(() => this.webSocketService.activeFlightProgress()
+      .pipe(
+          map(progress => new FlightProgressUpdated(progress))
+      ));
 
-  @Effect()
-  public getActiveFlightHistogramByWebSocket(): Observable<FlightHistogramUpdated> {
-    return this.webSocketService.activeFlightHistogram()
-        .pipe(
-            map(points => new FlightHistogramUpdated(points))
-        );
-  }
+  readonly getActiveFlightHistogramByWebSocket$ = createEffect(() => this.webSocketService.activeFlightHistogram()
+      .pipe(
+          map(points => new FlightHistogramUpdated(points))
+      ));
 
-  @Effect()
-  public getActiveFlightLogByWebSocket(): Observable<FlightLogUpdated> {
-    return this.webSocketService.activeFlightLog()
-        .pipe(
-            map(logs => new FlightLogUpdated(logs))
-        );
-  }
+  readonly getActiveFlightLogByWebSocket$ = createEffect(() => this.webSocketService.activeFlightLog()
+      .pipe(
+          map(logs => new FlightLogUpdated(logs))
+      ));
 
-  @Effect()
-  public getActiveFlight(): Observable<GetActiveFlightSuccess> {
-    return this.actions
-        .pipe(
-            ofType(FlightAction.GetActiveFlight),
-            switchMap(() => this.flightService.getActive()),
-            map(flight => new GetActiveFlightSuccess(flight))
-        );
-  }
+  readonly getActiveFlight$ = createEffect(() => this.actions
+      .pipe(
+          ofType(FlightAction.GetActiveFlight),
+          switchMap(() => this.flightService.getActive()
+              .pipe(catchError(() => EMPTY))),
+          map(flight => new GetActiveFlightSuccess(flight))
+      ));
+
+  readonly getAllFlights$ = createEffect(() => this.actions
+      .pipe(
+          ofType(FlightAction.GetAllFlights),
+          switchMap(() => this.flightService.geAll()
+              .pipe(catchError(() => EMPTY))),
+          map((flights: any) => new GetAllFlightsSuccess(flights))
+      ));
 }

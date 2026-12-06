@@ -10,25 +10,3 @@ export function switchIfEmpty<T, R>(ifEmpty: ObservableInput<R>): OperatorFuncti
     ) as Observable<T | R>;
   };
 }
-
-
-export function testSwitchIfEmpty() {
-
-  const a = of('A');
-  const b = of('B', 'C', 'D').pipe(
-      // tap(val => console.log(`the B val`))
-  );
-
-  const e = empty();
-
-  e
-      .pipe(
-          flatMap(key => e),
-          switchIfEmpty(b)
-      )
-      .subscribe(
-          value => console.log(value),
-          e => console.log('err', e),
-          () => console.log('fucking end')
-      );
-}

@@ -10,11 +10,11 @@ public class Tools {
 
     private final long timestamp = System.nanoTime();
     private final Iteration it;
-    private final Consumer<Record> timeRecorded;
+    private final Consumer<IterationResult> timeRecorded;
 
     private final AtomicLong stopwatchCount = new AtomicLong();
 
-    public Tools(Iteration it, Consumer<Record> timeRecorded) {
+    public Tools(Iteration it, Consumer<IterationResult> timeRecorded) {
         this.it = it;
         this.timeRecorded = timeRecorded;
     }

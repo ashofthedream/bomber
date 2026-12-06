@@ -1,7 +1,7 @@
 package ashes.of.bomber.sink.histogram;
 
 import ashes.of.bomber.core.Test;
-import ashes.of.bomber.tools.Record;
+import ashes.of.bomber.tools.IterationResult;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -22,7 +22,7 @@ public class Measurements {
         return byLabel;
     }
 
-    public void add(Record record) {
+    public void add(IterationResult record) {
         byLabel.computeIfAbsent(record.label(), label -> new HistogramAndErrors())
                 .record(record.success(), record.elapsed());
     }

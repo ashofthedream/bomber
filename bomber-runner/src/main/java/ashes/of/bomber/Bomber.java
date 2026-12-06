@@ -1,17 +1,18 @@
 package ashes.of.bomber;
 
-import ashes.of.bomber.builder.TestAppBuilder;
-import ashes.of.bomber.core.TestApp;
+import java.lang.invoke.MethodHandles;
+import ashes.of.bomber.builders.TestGroupBuilder;
+import ashes.of.bomber.configuration.Configuration;
+import ashes.of.bomber.core.TestGroup;
 import ashes.of.bomber.core.TestSuite;
 import ashes.of.bomber.events.EventMachine;
-import ashes.of.bomber.flight.plan.TestAppPlan;
 import ashes.of.bomber.flight.plan.TestCasePlan;
 import ashes.of.bomber.flight.plan.TestFlightPlan;
 import ashes.of.bomber.flight.plan.TestSuitePlan;
-import ashes.of.bomber.flight.report.TestFlightReport;
-import ashes.of.bomber.runner.Runner;
+import ashes.of.bomber.runner.TestFlightTask;
 import ashes.of.bomber.sink.Sink;
 import ashes.of.bomber.snapshots.TestFlightSnapshot;
+import ashes.of.bomber.threads.BomberThreadFactory;
 import ashes.of.bomber.watcher.Watcher;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -19,24 +20,34 @@ import org.apache.logging.log4j.ThreadContext;
 
 
 import javax.annotation.Nullable;
+import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 public class Bomber {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     @Nullable
-    private volatile Runner runner;
+    private volatile TestFlightTask testFlightTask;
+
+    private final ScheduledExecutorService watcherEx = Executors.newSingleThreadScheduledExecutor(BomberThreadFactory.WATCHER_FACTORY);
+
+    private static final Executor FLIGHT_EXECUTOR =
+            Executors.newFixedThreadPool(Math.max(2, Runtime.getRuntime().availableProcessors()), new BomberThreadFactory("flight"));
 
     private final EventMachine em = new EventMachine();
-    private final List<Watcher> watchers = new CopyOnWriteArrayList<>();
-    private final List<TestApp> apps;
+    private final List<Watcher> watchers;
+    private final List<TestGroup> groups;
 
-    public Bomber(List<Sink> sinks, List<Watcher> watchers, List<TestApp> apps) {
+    public Bomber(List<Sink> sinks, List<Watcher> watchers, List<TestGroup> groups) {
         sinks.forEach(this::addSink);
-        watchers.forEach(this::addWatcher);
-        this.apps = apps;
+        this.watchers = watchers;
+        this.groups = groups;
     }
 
     public Bomber addSink(Sink sink) {
@@ -49,101 +60,120 @@ public class Bomber {
         return this;
     }
 
-
-    public List<TestApp> getApps() {
-        return apps;
+    public List<TestGroup> getTestGroups() {
+        return groups;
     }
 
-    public Bomber add(Class<?> app) {
-        return add(TestAppBuilder.create(app));
+    public List<TestSuite<?>> getTestSuites() {
+        return groups.stream()
+                .map(TestGroup::testSuites)
+                .flatMap(Collection::stream)
+                .toList();
     }
 
-    public Bomber add(TestAppBuilder builder) {
+    public Bomber add(Class<?> cls) {
+        return add(TestGroupBuilder.create(cls));
+    }
+
+    public Bomber add(TestGroupBuilder builder) {
         return add(builder.build());
     }
 
-    public Bomber add(TestApp app) {
-        apps.add(app);
+    public Bomber add(TestGroup app) {
+        groups.add(app);
         return this;
     }
 
-    public TestFlightReport start(TestFlightPlan flightPlan) {
-        // todo check that application isn't idle
-        log.info("Init runner");
-        var r = new Runner(em, watchers, apps);
+    public void start(TestFlightPlan plan) {
+        var current = testFlightTask;
+        if (current != null) {
+            throw new IllegalStateException("Invalid runner state: already exists for flightId: " + current.getPlan().flightId());
+        }
 
-        this.runner = r;
+        printTestFlightPlan(plan);
+
+        // todo check that application isn't idle
+        log.debug("Start watchers, watch every {}s", 1);
+        var wfs = watchers.stream()
+                .map(watcher -> watcherEx.scheduleAtFixedRate(() -> watcher.watch(getSnapshot()), 0, 1, TimeUnit.SECONDS))
+                .toList();
+
+        var task = new TestFlightTask(plan, em, groups);
+        this.testFlightTask = task;
 
         try {
-            return r.run(flightPlan);
+            task.run();
         } finally {
-            log.info("Flight is over, report is ready");
+            log.debug("Stop watchers");
+            wfs.forEach(wf -> wf.cancel(false));
+
+            log.info("Flight is over");
             ThreadContext.clearAll();
-            runner = null;
+            testFlightTask = null;
         }
     }
 
-    public TestFlightReport start() {
-        return start(defaultFlightPlan());
+    public void start() {
+        start(defaultTestFlightPlan());
     }
 
 
-    public CompletableFuture<TestFlightReport> startAsync() {
-        return CompletableFuture.supplyAsync(this::start);
+    public CompletableFuture<Void> startAsync(TestFlightPlan plan) {
+        return CompletableFuture.runAsync(() -> start(plan), FLIGHT_EXECUTOR);
     }
 
-    public CompletableFuture<TestFlightReport> startAsync(TestFlightPlan plan) {
-        return CompletableFuture.supplyAsync(() -> start(plan));
+    public CompletableFuture<Void> startAsync() {
+        return CompletableFuture.runAsync(this::start, FLIGHT_EXECUTOR);
     }
 
     public void stop() {
-        var r = runner;
-        if (r != null) {
-            r.stop();
+        var task = testFlightTask;
+        if (task != null) {
+            task.stop();
         }
     }
 
     public void await() throws InterruptedException {
-        var r = runner;
-        if (r != null) {
-            r.await();
+        var task = testFlightTask;
+        if (task != null) {
+            task.await();
         }
     }
 
     @Nullable
     @Deprecated
     public TestFlightSnapshot getSnapshot() {
-        var r = runner;
-        if (r != null) {
-            return r.getSnapshot();
-        }
-
-        return null;
+        var task = testFlightTask;
+        return task != null ? task.getSnapshot() : null;
     }
 
-
-    private TestFlightPlan defaultFlightPlan() {
-        var apps = this.apps.stream()
-                .map(this::defaultTestAppPlan)
-                .toList();
-
-        return new TestFlightPlan(System.currentTimeMillis() - 1630454400000L, apps);
-    }
-
-    private TestAppPlan defaultTestAppPlan(TestApp app) {
-        var suites = app.getTestSuites().stream()
+    private TestFlightPlan defaultTestFlightPlan() {
+        var suites = getTestSuites().stream()
                 .map(this::defaultTestSuitePlan)
                 .toList();
 
-        return new TestAppPlan(app.getName(), suites);
+        return new TestFlightPlan(System.currentTimeMillis() - 1734447600000L, suites);
     }
 
     private TestSuitePlan defaultTestSuitePlan(TestSuite<?> testSuite) {
-        List<TestCasePlan> testCases = testSuite.getTestCases().stream()
-                .map(testCase -> new TestCasePlan(testCase.getName(), testCase.getConfiguration()))
+        var testCases = testSuite.getTestCases().stream()
+                .map(testCase -> new TestCasePlan(testCase.name(), testCase.configuration()))
                 .toList();
 
-        return new TestSuitePlan(testSuite.getName(), testCases);
+        return new TestSuitePlan(testSuite.name(), testCases);
     }
 
+
+    private static void printTestFlightPlan(TestFlightPlan flightPlan) {
+        log.info("Start Test Flight: {}", flightPlan.flightId());
+        flightPlan.testSuites().forEach(testSuite -> {
+            testSuite.testCases().forEach(testCase -> {
+                var settings = Optional.ofNullable(testCase.configuration())
+                        .map(Configuration::settings)
+                        .orElse(null);
+
+                log.info(" - {}.{}, with: {}", testSuite.name(), testCase.name(), settings);
+            });
+        });
+    }
 }

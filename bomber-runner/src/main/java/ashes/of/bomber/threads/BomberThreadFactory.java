@@ -1,5 +1,6 @@
 package ashes.of.bomber.threads;
 
+import java.lang.invoke.MethodHandles;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -7,10 +8,9 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class BomberThreadFactory implements ThreadFactory {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public static final ThreadFactory WATCHER_FACTORY = new BomberThreadFactory("watcher");
-    public static final ThreadFactory WORKER_FACTORY = new BomberThreadFactory("worker");
     public static final ThreadFactory SINK_FACTORY = new BomberThreadFactory("sink");
 
     private final AtomicInteger threadNumberSeq = new AtomicInteger();

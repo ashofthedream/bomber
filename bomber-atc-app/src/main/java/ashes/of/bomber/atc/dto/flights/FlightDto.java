@@ -3,23 +3,24 @@ package ashes.of.bomber.atc.dto.flights;
 import ashes.of.bomber.atc.models.FlightProgress;
 import ashes.of.bomber.carrier.dto.events.HistogramPointDto;
 import ashes.of.bomber.carrier.dto.events.SinkEvent;
-import ashes.of.bomber.carrier.dto.flight.TestFlightDto;
+import ashes.of.bomber.flight.plan.TestFlightPlan;
 
 import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 
 public class FlightDto {
-    private TestFlightDto plan;
+    private TestFlightPlan plan;
     private List<SinkEvent> events;
     private Map<String, FlightProgress> progress;
     private Map<String, NavigableMap<Long, HistogramPointDto>> histogram;
+    private int carriersCount;
 
-    public TestFlightDto getPlan() {
+    public TestFlightPlan getPlan() {
         return plan;
     }
 
-    public FlightDto setPlan(TestFlightDto plan) {
+    public FlightDto setPlan(TestFlightPlan plan) {
         this.plan = plan;
         return this;
     }
@@ -48,6 +49,15 @@ public class FlightDto {
 
     public FlightDto setHistogram(Map<String, NavigableMap<Long, HistogramPointDto>> histogram) {
         this.histogram = histogram;
+        return this;
+    }
+
+    public int getCarriersCount() {
+        return carriersCount;
+    }
+
+    public FlightDto setCarriersCount(int carriersCount) {
+        this.carriersCount = carriersCount;
         return this;
     }
 }

@@ -14,7 +14,7 @@ import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzInputModule } from 'ng-zorro-antd/input';
 import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzPageHeaderModule } from 'ng-zorro-antd/page-header';
-import { NzToolTipModule } from 'ng-zorro-antd/tooltip';
+import { NzTooltipModule } from 'ng-zorro-antd/tooltip';
 import { AtcRoutingModule } from '../../atc-routing.module';
 import { CarrierModule } from '../carrier/carrier.module';
 import { FlightModule } from '../flight/flight.module';
@@ -48,7 +48,7 @@ registerLocaleData(en);
     NzFormModule,
     NzPageHeaderModule,
     NzMenuModule,
-    NzToolTipModule,
+    NzTooltipModule,
     NzInputModule,
 
     AtcRoutingModule,

@@ -8,7 +8,9 @@
     <ul>
       <li nz-menu-item routerLink="/carriers/active" nzMatchRouter>
         <i nz-icon nzType="fire" nzTheme="fill"></i>
-        <span>Active <span *ngIf="activeCarriersCount | async let count">({{count}})</span></span>
+        <span>Active @if (activeCarriersCount | async; as count) {
+          <span>({{count}})</span>
+        }</span>
       </li>
     </ul>
   </li>

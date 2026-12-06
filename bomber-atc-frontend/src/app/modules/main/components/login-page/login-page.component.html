@@ -3,17 +3,19 @@
     <form nz-form [formGroup]="form" (ngSubmit)="login()">
       <nz-form-item>
         <nz-form-control nzErrorTip="Invalid username">
-          <nz-input-group nzPrefixIcon="user">
-            <input nz-input type="email" formControlName="username" placeholder="Username"/>
-          </nz-input-group>
+          <nz-input-wrapper>
+            <span nzInputPrefix><i nz-icon nzType="user"></i></span>
+            <input nz-input type="text" formControlName="username" placeholder="Username"/>
+          </nz-input-wrapper>
         </nz-form-control>
       </nz-form-item>
 
       <nz-form-item>
         <nz-form-control nzErrorTip="Invalid password">
-          <nz-input-group nzPrefixIcon="lock">
+          <nz-input-wrapper>
+            <span nzInputPrefix><i nz-icon nzType="lock"></i></span>
             <input nz-input type="password" formControlName="password" placeholder="Password"/>
-          </nz-input-group>
+          </nz-input-wrapper>
         </nz-form-control>
       </nz-form-item>
 

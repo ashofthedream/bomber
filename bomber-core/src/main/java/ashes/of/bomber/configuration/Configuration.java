@@ -2,7 +2,7 @@ package ashes.of.bomber.configuration;
 
 import ashes.of.bomber.delayer.Delayer;
 import ashes.of.bomber.limiter.Limiter;
-import ashes.of.bomber.squadron.Barrier;
+import ashes.of.bomber.squad.Barrier;
 
 import java.util.function.Supplier;
 

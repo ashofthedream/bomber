@@ -1,7 +1,7 @@
-FROM adoptopenjdk/openjdk16
+FROM eclipse-temurin:21-jre
 
-ADD build/libs/bomber-example-app.jar /bomber-example-app.jar
+ADD build/libs/bomber-example-gateway-app.jar /bomber-example-gateway-app.jar
 
-EXPOSE 8088
+EXPOSE 8081
 
-CMD ["java", "-jar", "/bomber-example-app.jar"]
+CMD ["java", "-jar", "/bomber-example-gateway-app.jar"]

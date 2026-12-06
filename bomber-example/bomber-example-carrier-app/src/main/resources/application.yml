@@ -1,0 +1,24 @@
+server:
+  port: 9000
+
+spring:
+  application:
+    # todo because atc has dependency of bomber-carrier, this app should be named bomber-carrier
+    name: bomber-carrier
+  cloud:
+    zookeeper:
+      connect-string: ${BOMBER_ZOOKEEPER_URL:bomber-zookeeper:2181}
+
+bomber:
+  sinks:
+    - ashes.of.bomber.sink.histogram.HistogramTimelineSink
+  watchers:
+    - ashes.of.bomber.watcher.Log4jWatcher
+
+  # adds testGroups and testSuites by class name
+  tests:
+#    - ashes.of.bomber.example.users.ExampleUsersTestApp
+#    - ashes.of.bomber.example.accounts.ExampleAccountsTestApp
+  scan:
+    packages:
+      - ashes.of.bomber.example

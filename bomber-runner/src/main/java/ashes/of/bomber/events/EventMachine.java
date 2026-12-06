@@ -1,5 +1,6 @@
 package ashes.of.bomber.events;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.threads.BomberThreadFactory;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,7 +14,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 public class EventMachine implements EventDispatcher, EventHandler {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final Executor executor;
     private final Map<Class<?>, List<Consumer<Object>>> handlers = new ConcurrentHashMap<>();
@@ -32,12 +33,14 @@ public class EventMachine implements EventDispatcher, EventHandler {
 
     @Override
     public <E> EventMachine dispatch(E event) {
-        var handlers = this.handlers.getOrDefault(event.getClass(), List.of(empty));
-        executor.execute(() -> propagate(event, handlers));
+        var handlers = this.handlers.get(event.getClass());
+        if (handlers != null) {
+            executor.execute(() -> propagate(event, handlers));
+        }
         return this;
     }
 
-    private void propagate(Object event, List<Consumer<Object>> handlers) {
+    private <E> void propagate(E event, List<Consumer<Object>> handlers) {
         handlers.forEach(handler -> {
             try {
                 handler.accept(event);

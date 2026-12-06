@@ -1,4 +1,4 @@
-version = '1.0.0-SNAPSHOT'
+version = '26.12.6-SNAPSHOT'
 
 
 configurations {
@@ -10,10 +10,13 @@ configurations {
 dependencies {
     implementation project(':bomber-core')
     implementation project(':bomber-runner')
-    implementation project(':bomber-squadron-zookeeper')
+    implementation project(':bomber-squad-zookeeper')
     implementation project(':bomber-example:bomber-example-common')
     implementation project(':bomber-example:bomber-example-users-client')
+    implementation project(':bomber-sinks:bomber-sink-influx')
+    implementation project(':bomber-sinks:bomber-sink-clickhouse')
 
-    implementation 'org.apache.logging.log4j:log4j-slf4j-impl:2.14.1'
-    implementation 'org.springframework.boot:spring-boot-starter-webflux:2.5.4'
+    implementation 'org.apache.logging.log4j:log4j-core:2.24.1'
+
+    implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.1'
 }

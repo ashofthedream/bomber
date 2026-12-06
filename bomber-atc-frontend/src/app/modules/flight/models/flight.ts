@@ -15,8 +15,9 @@ export type ProgressByCarrier = {
 export interface Flight {
   plan: TestFlight;
   events: SinkEvent[];
-  progress: ProgressByCarrier;
+  progress: ProgressByCarrier | null;
   histogram: HistogramPointByTime;
+  carriersCount?: number;
 }
 
 export interface SinkEvent {

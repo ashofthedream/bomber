@@ -1,3 +1,47 @@
 <nz-page-header [nzGhost]="false">
-    <nz-page-header-title>All Flights</nz-page-header-title>
+    <nz-page-header-title>All Flights @if (flights | async; as fs) { ({{ fs.length }}) }</nz-page-header-title>
 </nz-page-header>
+
+<div class="lower-block">
+    @for (f of flights | async; track f.plan?.id ?? $index) {
+        <nz-card [nzTitle]="'Flight #' + (f.plan?.id ?? '—')" class="lower-block">
+            <div nz-row [nzGutter]="[16, 16]">
+                <div nz-col nzSpan="8"><strong>Carriers:</strong> {{ f.carriersCount ?? 0 }}</div>
+                <div nz-col nzSpan="8"><strong>Events:</strong> {{ f.events?.length ?? 0 }}</div>
+                @if (carrierProgressOf(f); as cp) {
+                    <div nz-col nzSpan="8">
+                        <strong>Progress:</strong>
+                        {{ cp.currentIterationsCount }}/{{ cp.totalIterationsCount }}
+                        iterations, {{ cp.errorsCount }} errors
+                    </div>
+                }
+            </div>
+            @if (f.events?.length) {
+                <nz-table [nzData]="f.events" nzSize="small" [nzShowPagination]="false" class="flight-log-table">
+                    <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Carrier</th>
+                        <th>Type</th>
+                        <th>Test Suite</th>
+                        <th>Test Case</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @for (event of f.events; track event.id) {
+                        <tr>
+                            <td>{{ event.timestamp | date:'hh:mm:ss' }}</td>
+                            <td>{{ event.carrierId }}</td>
+                            <td><nz-tag>{{ event.type }}</nz-tag></td>
+                            <td>{{ event.testSuite }}</td>
+                            <td>{{ event.testCase }}</td>
+                        </tr>
+                    }
+                    </tbody>
+                </nz-table>
+            }
+        </nz-card>
+    } @empty {
+        <nz-card class="lower-block">No flights yet</nz-card>
+    }
+</div>

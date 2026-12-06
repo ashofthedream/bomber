@@ -2,6 +2,7 @@ import { registerLocaleData } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import en from '@angular/common/locales/en';
 import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -12,8 +13,8 @@ import { en_US, NZ_I18N } from 'ng-zorro-antd/i18n';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
 import { AtcRoutingModule } from './atc-routing.module';
 import { AtcComponent } from './atc.component';
-import { AppModule } from './modules/app/app.module';
-import { AppEffects } from './modules/app/store/app.effects';
+import { CoreModule } from './modules/core/core.module';
+import { CoreEffects } from './modules/core/store/core.effects';
 import { AuthModule } from './modules/auth/auth.module';
 import { AuthEffects } from './modules/auth/store/auth.effects';
 import { CarrierModule } from './modules/carrier/carrier.module';
@@ -27,6 +28,8 @@ import { SharedModule } from './modules/shared/shared.module';
 import { atcReducers } from './modules/shared/store/atc.reducers';
 import { TraceEffects } from './modules/shared/store/trace.effects';
 import { UserEffects } from './modules/shared/store/user.effects';
+import { provideNzDateFnsAdapter } from 'ng-zorro-antd/core/time';
+
 
 registerLocaleData(en);
 
@@ -36,13 +39,13 @@ registerLocaleData(en);
   ],
   imports: [
     BrowserModule,
-
+    CommonModule,
     NzLayoutModule,
     FormsModule,
     HttpClientModule,
     BrowserAnimationsModule,
 
-    AppModule,
+    CoreModule,
     CarrierModule,
     AuthModule,
     FlightModule,
@@ -53,7 +56,6 @@ registerLocaleData(en);
     StoreModule.forRoot(atcReducers),
     EffectsModule.forRoot([
         TraceEffects,
-        AppEffects,
         AuthEffects,
         CarrierEffects,
         FlightEffects,
@@ -66,7 +68,7 @@ registerLocaleData(en);
   providers: [
     { provide: NZ_I18N, useValue: en_US },
     { provide: HTTP_INTERCEPTORS, useClass: RequestLogHttpInterceptor, multi: true },
-    { provide: HTTP_INTERCEPTORS, useClass: AuthRequiredInterceptor, multi: true }
+    { provide: HTTP_INTERCEPTORS, useClass: AuthRequiredInterceptor, multi: true }, provideNzDateFnsAdapter()
   ],
   bootstrap: [AtcComponent]
 })

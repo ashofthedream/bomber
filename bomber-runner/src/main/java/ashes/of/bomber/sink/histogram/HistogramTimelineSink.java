@@ -1,10 +1,11 @@
 package ashes.of.bomber.sink.histogram;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.core.Test;
-import ashes.of.bomber.events.TestAppFinishedEvent;
 import ashes.of.bomber.events.TestCaseFinishedEvent;
+import ashes.of.bomber.events.TestFlightFinishedEvent;
 import ashes.of.bomber.sink.Sink;
-import ashes.of.bomber.tools.Record;
+import ashes.of.bomber.tools.IterationResult;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -21,7 +22,7 @@ import java.util.concurrent.ConcurrentSkipListMap;
 
 
 public class HistogramTimelineSink implements Sink {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
 
     // because I want to obtain resolution between 1s and 1ms...
@@ -83,8 +84,8 @@ public class HistogramTimelineSink implements Sink {
     }
 
     @Override
-    public void timeRecorded(Record record) {
-        log.error("HISTOGRAM SINK RECEIVE A RECORD: {}", record);
+    public void timeRecorded(IterationResult record) {
+//        log.error("HISTOGRAM SINK RECEIVE A RECORD: {}", record);
         var it = record.iteration();
         var ts = it.timestamp().truncatedTo(resolution);
         var test = record.iteration().test();
@@ -95,14 +96,15 @@ public class HistogramTimelineSink implements Sink {
 
     @Override
     public void afterTestCase(TestCaseFinishedEvent event) {
-        var measurements = timeline.get(event.test());
+        var test = new Test(event.testSuite(), event.testCase());
+        var measurements = timeline.get(test);
         if (measurements != null) {
             printer.print(resolution, measurements);
         }
     }
 
     @Override
-    public void afterTestApp(TestAppFinishedEvent event) {
+    public void afterTestFlight(TestFlightFinishedEvent event) {
         printer.print(resolution, timeline);
 
         timeline.clear();

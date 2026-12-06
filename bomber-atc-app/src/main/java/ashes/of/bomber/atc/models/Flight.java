@@ -19,6 +19,7 @@ import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_CASE_PROGRES
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_FLIGHT_FINISH;
 import static ashes.of.bomber.carrier.dto.events.SinkEventType.TEST_FLIGHT_START;
 
+
 public class Flight {
     private volatile int carriersCount;
     private final AtomicLong carriersStarted = new AtomicLong();
@@ -27,8 +28,8 @@ public class Flight {
     private final TestFlightPlan plan;
     private final Queue<SinkEvent> events = new PriorityQueue<>(Comparator.comparingLong(SinkEvent::getTimestamp));
 
-    private final Map<String, FlightProgress> progress = new ConcurrentHashMap<>();
-    private final Map<String, NavigableMap<Long, HistogramPointDto>> histogram = new ConcurrentHashMap<>();
+    private final Map<String, FlightProgress> progressByCarrier = new ConcurrentHashMap<>();
+    private final Map<String, NavigableMap<Long, HistogramPointDto>> histogramByCarrier = new ConcurrentHashMap<>();
 
     public Flight(TestFlightPlan plan) {
         this.plan = plan;
@@ -58,17 +59,21 @@ public class Flight {
         return List.copyOf(events);
     }
 
-    public Map<String, FlightProgress> getProgress() {
-        return progress;
+    public Map<String, FlightProgress> getProgressByCarrier() {
+        return progressByCarrier;
     }
 
-    public Map<String, NavigableMap<Long, HistogramPointDto>> getHistogram() {
-        return histogram;
+    public Map<String, NavigableMap<Long, HistogramPointDto>> getHistogramByCarrier() {
+        return histogramByCarrier;
     }
 
     public Flight setCarriersCount(int carriersCount) {
         this.carriersCount = carriersCount;
         return this;
+    }
+
+    public int getCarriersCount() {
+        return carriersCount;
     }
 
     public boolean isOver() {
@@ -77,12 +82,12 @@ public class Flight {
     }
 
     public void addProgress(String carrierId, FlightProgress progress) {
-        this.progress.put(carrierId, progress);
+        this.progressByCarrier.put(carrierId, progress);
     }
 
     public void addHistogramPoints(String carrierId, List<HistogramPointDto> histograms) {
-        var byCarrier = histogram.computeIfAbsent(carrierId, ts -> new ConcurrentSkipListMap<>());
+        var timeline = histogramByCarrier.computeIfAbsent(carrierId, k -> new ConcurrentSkipListMap<>());
         histograms
-                .forEach(point -> byCarrier.put(point.getTimestamp(), point));
+                .forEach(point -> timeline.put(point.getTimestamp(), point));
     }
 }

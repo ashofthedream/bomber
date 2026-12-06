@@ -1,15 +1,13 @@
-<ng-container *ngIf="authenticated | async; else router">
+@if (authenticated | async) {
   <nz-layout class="layout">
     <nz-sider nzWidth="250px" nzTheme="light">
-        <atc-main-menu></atc-main-menu>
+      <atc-main-menu></atc-main-menu>
     </nz-sider>
-
     <nz-content class="content">
       <router-outlet></router-outlet>
     </nz-content>
   </nz-layout>
-</ng-container>
-
-<ng-template #router>
+} @else {
   <router-outlet></router-outlet>
-</ng-template>
+}
+

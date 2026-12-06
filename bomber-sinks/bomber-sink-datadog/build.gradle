@@ -1,7 +1,5 @@
-version = '1.0.0-SNAPSHOT'
+version = '26.12.6-SNAPSHOT'
 
 dependencies {
     implementation project(':bomber-core')
-
-    implementation 'ashes.of:datadog-client:1.2.0'
 }

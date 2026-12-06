@@ -1,7 +1,9 @@
-import { TestApp } from '../../app/models/test-app';
+import { TestGroup } from '../../core/models/test-group';
+import { TestSuite } from '../../core/models/test-suite';
 
 export interface Carrier {
   id: string;
   uri: string;
-  apps: TestApp[];
+  apps: TestGroup[];
+  suites: TestSuite[];
 }

@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AtcState } from '../../../shared/store/atc.state';
 import { activeFlightHistogram } from '../../store/flight.selectors';
 
 @Component({
+  standalone: false,
   selector: 'atc-flight-graph',
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './flight-graph.component.html'
 })
 export class FlightGraphComponent implements OnInit {

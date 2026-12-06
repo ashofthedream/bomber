@@ -4,10 +4,14 @@ server:
 spring:
   application:
     name: bomber-example
-
-
-example:
-  accounts:
-    url: ${EXAMPLE_ACCOUNTS_APP_URL:http://localhost:8083}
-  users:
-    url: ${EXAMPLE_USERS_APP_URL:http://localhost:8082}
+  cloud:
+    gateway:
+      routes:
+        - id: usersRoute
+          uri: ${BOMBER_EXAMPLE_USERS_APP_URL:http://localhost:8082}
+          predicates:
+            - Path=/users/**
+        - id: accountsRoute
+          uri: ${BOMBER_EXAMPLE_ACCOUNTS_APP_URL:http://localhost:8083}
+          predicates:
+            - Path=/accounts/**

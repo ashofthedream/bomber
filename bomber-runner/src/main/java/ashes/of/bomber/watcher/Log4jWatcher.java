@@ -1,7 +1,7 @@
 package ashes.of.bomber.watcher;
 
 import ashes.of.bomber.snapshots.TestFlightSnapshot;
-import ashes.of.bomber.snapshots.WorkerSnapshot;
+import ashes.of.bomber.snapshots.TestCaseWorkerSnapshot;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.ThreadContext;
@@ -43,15 +43,7 @@ public class Log4jWatcher implements Watcher {
 
     @Override
     public void watch(TestFlightSnapshot flight) {
-        var testApp = flight.current();
-        if (testApp == null) {
-            log.info("No test app running...");
-            return;
-        }
-
-        ThreadContext.put("testApp", testApp.name());
-
-        var testSuite = testApp.current();
+        var testSuite = flight.current();
         if (testSuite == null) {
             log.info("No test suite running...");
             return;
@@ -74,17 +66,17 @@ public class Log4jWatcher implements Watcher {
 
         long expectedCount = flight.workers()
                 .stream()
-                .mapToLong(WorkerSnapshot::expectedRecordsCount)
+                .mapToLong(TestCaseWorkerSnapshot::expectedRecordsCount)
                 .sum();
 
         long caughtCount = flight.workers()
                 .stream()
-                .mapToLong(WorkerSnapshot::caughtRecordsCount)
+                .mapToLong(TestCaseWorkerSnapshot::caughtRecordsCount)
                 .sum();
 
         long watcherErrorCount = flight.workers()
                 .stream()
-                .mapToLong(WorkerSnapshot::errorsCount)
+                .mapToLong(TestCaseWorkerSnapshot::errorsCount)
                 .sum();
 
         double totalSecs = settings.duration().getSeconds();

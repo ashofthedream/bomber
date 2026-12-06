@@ -1,5 +1,6 @@
 package ashes.of.bomber.sink.histogram;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.core.Test;
 import org.HdrHistogram.Histogram;
 import org.apache.logging.log4j.LogManager;
@@ -17,7 +18,7 @@ import java.util.NavigableMap;
 import java.util.SortedMap;
 
 public class HistogramTimelinePrintStreamPrinter implements HistogramTimelinePrinter {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
             .withZone(ZoneId.systemDefault());
@@ -61,7 +62,7 @@ public class HistogramTimelinePrintStreamPrinter implements HistogramTimelinePri
 
         printBorder();
         var key = timeline.firstEntry().getValue().getTest();
-        out.printf("%s -> %s -> %s%n", key.testApp(), key.testSuite(), key.testCase());
+        out.printf("%s -> %s%n", key.testSuite(), key.testCase());
         out.printf("rows: %s, duration: %4.3fs%n",
                 timeline.size(),
                 (end.toEpochMilli() - time.toEpochMilli()) / 1000.0 );

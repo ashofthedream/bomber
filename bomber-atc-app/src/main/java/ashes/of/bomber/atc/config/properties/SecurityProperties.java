@@ -4,7 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ConfigurationProperties("atc.security")
+@ConfigurationProperties("bomber.atc.security")
 public class SecurityProperties {
     private String username;
     private String password;

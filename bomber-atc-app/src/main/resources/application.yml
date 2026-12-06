@@ -7,7 +7,7 @@ spring:
 
   cloud:
     zookeeper:
-      connect-string: ${ZOOKEEPER_URL:localhost:2181}
+      connect-string: ${BOMBER_ZOOKEEPER_URL:localhost:2181}
       dependencies:
         bomber-carrier:
           required: false
@@ -27,7 +27,8 @@ spring:
     server:
       port: 8090
 
-atc:
-  security:
-    username: admin
-    password: admin
+bomber:
+  atc:
+    security:
+      username: admin,admin@atc.bomber
+      password: admin

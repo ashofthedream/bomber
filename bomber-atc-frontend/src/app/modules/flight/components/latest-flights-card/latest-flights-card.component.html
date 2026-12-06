@@ -3,5 +3,15 @@
         <a routerLink="/flights/all">More</a>
     </ng-template>
 
-    <p>No flights yet</p>
+    <ng-container *ngIf="latestFlights$ | async as latestFlights">
+        <ul>
+            <li *ngFor="let f of latestFlights">
+                <span>{{ f.flightId }}</span>
+                <span>{{ f.name }}</span>
+                <span>{{ f.startedAt | date:'short' }}</span>
+                <span>{{ f.state }}</span>
+            </li>
+        </ul>
+        <p *ngIf="latestFlights.length === 0">No flights yet</p>
+    </ng-container>
 </nz-card>

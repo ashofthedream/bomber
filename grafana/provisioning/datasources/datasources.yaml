@@ -1,0 +1,27 @@
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+
+  - name: InfluxDB
+    type: influxdb
+    access: proxy
+    url: http://bomber-influxdb:8086
+    jsonData:
+      version: Flux
+      org: bomber
+      defaultBucket: bomber
+    secureJsonData:
+      token: dev-token
+
+  - name: ClickHouse
+    type: vertamedia-clickhouse-datasource
+    access: proxy
+    url: http://bomber-clickhouse:8123
+    jsonData:
+      defaultDatabase: bomber
+      useYandexDialect: false

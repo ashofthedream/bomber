@@ -1,0 +1,39 @@
+{
+  "name": "application",
+  "id": "2f32d1c4-0887-46fd-8c02-88fcdffc3841",
+  "address": "ahesofmbr",
+  "port": 8088,
+  "sslPort": null,
+  "payload": {
+    "@class": "org.springframework.cloud.zookeeper.discovery.ZookeeperInstance",
+    "id": "application-1",
+    "name": "application",
+    "metadata": {}
+  },
+  "registrationTimeUTC": 1584857752526,
+  "serviceType": "DYNAMIC",
+  "uriSpec": {
+    "parts": [
+      {
+        "value": "scheme",
+        "variable": true
+      },
+      {
+        "value": "://",
+        "variable": false
+      },
+      {
+        "value": "address",
+        "variable": true
+      },
+      {
+        "value": ":",
+        "variable": false
+      },
+      {
+        "value": "port",
+        "variable": true
+      }
+    ]
+  }
+}

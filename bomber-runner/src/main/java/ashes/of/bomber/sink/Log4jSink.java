@@ -1,14 +1,15 @@
 package ashes.of.bomber.sink;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.events.TestCaseAfterEachEvent;
-import ashes.of.bomber.tools.Record;
+import ashes.of.bomber.tools.IterationResult;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 
 public class Log4jSink implements Sink {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
     private final Level level;
 
     public Log4jSink(Level level) {
@@ -20,7 +21,7 @@ public class Log4jSink implements Sink {
     }
 
     @Override
-    public void timeRecorded(Record record) {
+    public void timeRecorded(IterationResult record) {
         Level level = record.success() ? this.level : Level.WARN;
         log.log(level, "time {}: {}ms  #{}",
                 record.label(), record.elapsed() / 1_000_000.0, record.iteration().number(), record.error());
@@ -29,6 +30,6 @@ public class Log4jSink implements Sink {
     @Override
     public void afterEach(TestCaseAfterEachEvent event) {
         if (event.throwable() != null)
-            log.error("{} #{}", event.test().name(), event.number(), event.throwable());
+            log.error("{}.{} #{}", event.testSuite(), event.testCase(), event.number(), event.throwable());
     }
 }

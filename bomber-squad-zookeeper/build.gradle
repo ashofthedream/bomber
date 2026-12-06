@@ -1,0 +1,12 @@
+version = '26.12.6-SNAPSHOT'
+
+
+dependencies {
+    implementation project(':bomber-core')
+
+    implementation('org.apache.curator:curator-recipes:5.7.1') {
+        exclude group: 'org.apache.zookeeper', module: 'zookeeper'
+    }
+
+    implementation 'org.apache.zookeeper:zookeeper:3.9.3'
+}

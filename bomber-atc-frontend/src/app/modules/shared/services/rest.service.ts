@@ -51,10 +51,10 @@ export declare type Notification = {
 
 export class HttpRequestBuilder {
 
-  _baseUrl: string;
+  _baseUrl!: string;
   _body: any;
   _options: HttpOptions = {};
-  _notification: Notification;
+  _notification!: Notification;
 
   constructor(private http: HttpClient, private notificationService: NzNotificationService) {
   }

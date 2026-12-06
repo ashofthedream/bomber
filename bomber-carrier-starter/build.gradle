@@ -1,0 +1,27 @@
+
+dependencies {
+    implementation project(':bomber-core')
+    implementation project(':bomber-runner')
+    implementation project(':bomber-dto')
+
+    implementation project(':bomber-sinks:bomber-sink-influx')
+    implementation project(':bomber-sinks:bomber-sink-clickhouse')
+    implementation project(':bomber-sinks:bomber-sink-prometheus')
+
+    implementation('org.springframework.cloud:spring-cloud-starter-loadbalancer:4.2.0') {
+        exclude  group: 'org.springframework.cloud', module: 'spring-cloud-starter-netflix-ribbon'
+    }
+
+    implementation('org.springframework.cloud:spring-cloud-starter-zookeeper-discovery:4.2.0') {
+        exclude  group: 'org.apache.zookeeper', module: 'zookeeper'
+        exclude  group: 'org.springframework.cloud', module: 'spring-cloud-starter-netflix-ribbon'
+    }
+
+    implementation('org.apache.zookeeper:zookeeper:3.9.3') {
+        exclude  group: 'org.slf4j', module: 'slf4j-log4j12'
+    }
+
+    implementation 'org.hdrhistogram:HdrHistogram:2.1.12'
+
+    implementation 'org.springframework.boot:spring-boot-starter-webflux:3.4.1'
+}

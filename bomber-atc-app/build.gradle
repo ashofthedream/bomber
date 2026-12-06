@@ -1,11 +1,12 @@
-version = '1.0.0-SNAPSHOT'
+version = '26.12.6-SNAPSHOT'
 
 
 buildscript {
     dependencies {
-        classpath  'org.springframework.boot:spring-boot-gradle-plugin:2.6.0'
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:3.4.1"
     }
 }
+
 
 apply plugin: 'org.springframework.boot'
 apply plugin: 'io.spring.dependency-management'
@@ -14,12 +15,6 @@ apply plugin: 'io.spring.dependency-management'
 tasks {
     bootJar {
         archiveFileName = "bomber-atc-app.jar"
-    }
-}
-
-task version {
-    doLast {
-        println project.version
     }
 }
 
@@ -34,18 +29,18 @@ configurations {
 
 dependencies {
     implementation project(':bomber-core')
-    implementation project(':bomber-carrier-dto')
+    implementation project(':bomber-dto')
 
-    implementation('org.springframework.cloud:spring-cloud-starter-loadbalancer') {
+    implementation('org.springframework.cloud:spring-cloud-starter-loadbalancer:4.2.0') {
         exclude  group: 'org.springframework.cloud', module: 'spring-cloud-starter-netflix-ribbon'
     }
 
-    implementation('org.springframework.cloud:spring-cloud-starter-zookeeper-discovery:3.0.3') {
+    implementation('org.springframework.cloud:spring-cloud-starter-zookeeper-discovery:4.2.0') {
         exclude  group: 'org.apache.zookeeper', module: 'zookeeper'
         exclude  group: 'org.springframework.cloud', module: 'spring-cloud-starter-netflix-ribbon'
     }
 
-    implementation('org.apache.zookeeper:zookeeper:3.7.0') {
+    implementation('org.apache.zookeeper:zookeeper:3.9.3') {
         exclude  group: 'org.slf4j', module: 'slf4j-log4j12'
     }
 
@@ -54,5 +49,6 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-rsocket'
+
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
 }

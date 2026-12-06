@@ -15,7 +15,7 @@ public class UserController {
     @GetMapping("/atc/users/current")
     public ResponseEntity<UserDto> getCurrentUser(Authentication auth) {
         var principal = (User) auth.getPrincipal();
-        UserDto userDto = new UserDto(principal.getUsername());
+        var userDto = new UserDto(principal.getUsername());
         return ResponseEntity.ok(userDto);
     }
 }

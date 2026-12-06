@@ -15,7 +15,7 @@ const routes: Routes = [
 
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes, { relativeLinkResolution: 'legacy' })],
+  imports: [RouterModule.forChild(routes)],
 })
 export class CarrierRoutingModule {
 }

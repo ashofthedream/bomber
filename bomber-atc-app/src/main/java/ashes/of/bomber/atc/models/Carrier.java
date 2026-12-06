@@ -3,7 +3,7 @@ package ashes.of.bomber.atc.models;
 import org.springframework.cloud.client.ServiceInstance;
 
 public class Carrier {
-    private ServiceInstance instance;
+    private final ServiceInstance instance;
 
     public Carrier(ServiceInstance instance) {
         this.instance = instance;

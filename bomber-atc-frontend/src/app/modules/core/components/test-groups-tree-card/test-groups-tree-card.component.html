@@ -1,0 +1,31 @@
+<nz-card nzTitle="Test Groups">
+  <nz-spin [nzSpinning]="activeCarriersLoading | async">
+    @if ((testGroups | async)?.length) {
+      <nz-tree [nzTreeTemplate]="node" [nzData]="(testGroups | async) ?? []" (nzClick)="select($safeNavigationMigration($event.node?.origin))"></nz-tree>
+      <br/>
+      @if (selected) {
+        <div>
+          this will be removed in future
+          <strong>{{selected.title}}</strong>
+          @for (carrier of selected.carriers; track carrier) {
+            <p>
+              {{carrier}}<br/>
+            </p>
+          }
+        </div>
+      }
+    } @else {
+      <p>No Test Groups</p>
+    }
+  </nz-spin>
+
+  <ng-template #node let-node let-origin="origin">
+    <span>
+      {{ node.title }} on ({{origin.carriers.length}})
+    </span>
+    @if (editable) {
+      <a (click)="add(node.origin)">Add</a>
+    }
+  </ng-template>
+
+</nz-card>

@@ -1,6 +1,11 @@
-import { Action } from '@ngrx/store';
+import { Action, createAction, props } from '@ngrx/store';
 import { User } from '../../shared/models/user';
 import { LoginRequest } from '../model/login.request';
+
+export const login = createAction('[Auth] Log In', props<LoginRequest>());
+export const loginSuccess = createAction('[Auth] Log In Success', props<User>());
+export const logout = createAction('[Auth] Log Out');
+export const logoutSuccess = createAction('[Auth] Log Out Success');
 
 export enum AuthAction {
   Login = '[Auth] Log In',

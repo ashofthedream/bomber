@@ -1,5 +1,6 @@
 package ashes.of.bomber.runner.tests;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.annotations.AfterEach;
 import ashes.of.bomber.annotations.AfterTestCase;
 import ashes.of.bomber.annotations.AfterTestSuite;
@@ -17,7 +18,7 @@ import org.apache.logging.log4j.Logger;
 @LoadTestSuite(name = "lifecycleAll")
 @LoadTestSettings(time = 20, iterations = 20, threads = 2)
 public class AllLifecycleMethodsTest {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     public final Counters counters;
 

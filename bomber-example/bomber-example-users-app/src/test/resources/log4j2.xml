@@ -9,7 +9,7 @@
 
     <Loggers>
         <Logger name="ashes.of.bomber" level="debug" />
-        <Logger name="ashes.of.bomber.squadron" level="trace" />
+        <Logger name="ashes.of.bomber.squad" level="trace" />
 
         <Root level="info">
             <AppenderRef ref="Console"/>

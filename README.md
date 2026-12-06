@@ -2,13 +2,13 @@
 
 ```
 Bomber
-    TestApp
+    TestGroup
         TestSuite
             TestCase
 ```
 
 ```java
-@LoadTestApp
+@LoadTestGroup
 @LoadTestSuite(value = "example-test")
 @LoadTestSettings(time = 30, threads = 8)
 @Throttle(threshold = 10)
@@ -91,7 +91,7 @@ public class ExampleTest {
                 .sink(new YetAnotherTimeseriesDatabaseSink())
 
                 // create example app via builder
-                .add(new TestAppBuilder()
+                .add(new TestGroupBuilder()
                         .name("ExampleApp")
                         // add example test suite via annotations
                         .testSuiteClass(ExampleTest.class))

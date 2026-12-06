@@ -1,5 +1,6 @@
 package ashes.of.bomber.atc.websocket;
 
+import java.lang.invoke.MethodHandles;
 import ashes.of.bomber.atc.services.WebSocketService;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -21,7 +22,7 @@ import static org.springframework.web.reactive.socket.WebSocketMessage.Type.TEXT
 
 @Component
 public class AtcWebSocketHandler implements WebSocketHandler {
-    private static final Logger log = LogManager.getLogger();
+    private static final Logger log = LogManager.getLogger(MethodHandles.lookup().lookupClass());
 
     private final WebSocketService service;
     private final Jackson2JsonEncoder encoder = new Jackson2JsonEncoder();
