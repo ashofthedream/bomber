@@ -1,6 +1,6 @@
 {
-  "name": "bomber-atc-frontend22",
-  "version": "0.0.0",
+  "name": "bomber-atc-frontend",
+  "version": "26.12.6-SNAPSHOT",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
